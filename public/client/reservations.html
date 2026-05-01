@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mes réservations — Teranga Immo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="client.css" />
+</head>
+<body>
+
+  <!-- Topnav -->
+  <nav class="client-nav">
+    <a href="/index.html" class="client-nav__logo">
+      Teranga<span>Immo</span>
+    </a>
+    <div class="client-nav__links">
+      <a href="dashboard.html" class="client-nav__link" id="nav-dashboard">Dashboard</a>
+      <a href="reservations.html" class="client-nav__link" id="nav-reservations">Mes réservations</a>
+      <a href="favoris.html" class="client-nav__link" id="nav-favoris">Mes favoris</a>
+      <a href="messages.html" class="client-nav__link" id="nav-messages">Mes messages</a>
+      <a href="profil.html" class="client-nav__link" id="nav-profil">Mon profil</a>
+    </div>
+    <div class="client-nav__user">
+      <div style="position:relative;display:inline-block;">
+        <button id="btn-notif" style="background:none;border:none;cursor:pointer;padding:0.3rem;color:var(--text-2);position:relative;" title="Notifications">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span id="notif-badge" style="display:none;position:absolute;top:-2px;right:-2px;background:#ef4444;color:#fff;border-radius:999px;font-size:0.62rem;font-weight:700;min-width:16px;height:16px;line-height:16px;text-align:center;padding:0 3px;"></span>
+        </button>
+        <!-- Dropdown notifications -->
+        <div id="notif-dropdown" style="display:none;position:absolute;right:0;top:calc(100% + 8px);width:320px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,0.5);z-index:100;max-height:400px;overflow-y:auto;">
+          <div style="padding:0.85rem 1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-weight:700;font-size:0.9rem;color:var(--text);">Notifications</span>
+            <button id="btn-marquer-lues" style="font-size:0.75rem;color:var(--gold);background:none;border:none;cursor:pointer;">Tout marquer lu</button>
+          </div>
+          <div id="notif-list" style="padding:0.5rem 0;">
+            <div style="padding:1.5rem;text-align:center;color:var(--text-3);font-size:0.85rem;">Chargement…</div>
+          </div>
+        </div>
+      </div>
+      <span id="nav-prenom">—</span>
+      <button class="btn btn-secondary" id="btn-logout" style="padding:0.4rem 0.9rem;font-size:0.8rem;">Déconnexion</button>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="client-main">
+
+    <h1 class="client-page-title">
+      Mes réservations
+      <span class="count-badge" id="resa-count">0</span>
+    </h1>
+    <p class="client-page-sub">Suivez l'état de toutes vos demandes de réservation.</p>
+
+    <!-- Filtres -->
+    <div class="filter-chips" role="group" aria-label="Filtrer par statut">
+      <button class="chip active" data-filter="toutes" aria-pressed="true">Toutes</button>
+      <button class="chip" data-filter="en attente" aria-pressed="false">En attente</button>
+      <button class="chip" data-filter="confirmee" aria-pressed="false">Confirmées</button>
+      <button class="chip" data-filter="annulee" aria-pressed="false">Annulées</button>
+      <button class="chip" data-filter="terminee" aria-pressed="false">Terminées</button>
+    </div>
+
+    <!-- Liste -->
+    <div class="resa-list" id="resa-list">
+      <div class="empty-state" id="loading-state">
+        <p>Chargement…</p>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="/js/utils.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script>
+    /* ── Helpers ── */
+    function escHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    const STEPS = ['en attente', 'confirmee', 'terminee'];
+    const STATUT_LABELS = { 'en attente': 'En attente', 'confirmee': 'Confirmée', 'annulee': 'Annulée', 'terminee': 'Terminée' };
+
+    function buildTimeline(statut) {
+      const s = (statut || '').toLowerCase();
+      const isAnnulee = s === 'annulee';
+
+      if (isAnnulee) {
+        return `
+          <div class="resa-timeline">
+            <div class="timeline-step">
+              <div class="timeline-dot done">✓</div>
+              <div class="timeline-label">En attente</div>
+            </div>
+            <div class="timeline-step">
+              <div class="timeline-dot cancelled">✕</div>
+              <div class="timeline-label">Annulée</div>
+            </div>
+          </div>`;
+      }
+
+      const activeIdx = STEPS.findIndex(step => step === s);
+      return `
+        <div class="resa-timeline">
+          ${STEPS.map((step, i) => {
+            let dotClass = '';
+            if (i < activeIdx) dotClass = 'done';
+            else if (i === activeIdx) dotClass = 'active';
+            const icon = i < activeIdx ? '✓' : '';
+            return `<div class="timeline-step">
+              <div class="timeline-dot ${dotClass}">${icon}</div>
+              <div class="timeline-label">${STATUT_LABELS[step] || step}</div>
+            </div>`;
+          }).join('')}
+        </div>`;
+    }
+
+    function badgeClass(statut) {
+      const s = (statut || '').toLowerCase();
+      if (s === 'en attente') return 'badge--attente';
+      if (s === 'confirmee') return 'badge--confirmee';
+      if (s === 'annulee') return 'badge--annulee';
+      if (s === 'terminee') return 'badge--terminee';
+      return '';
+    }
+
+    function buildCard(r) {
+      const imgHtml = r.bien_image
+        ? `<img class="resa-card__img" src="${escHtml(r.bien_image)}" alt="${escHtml(r.bien_titre || '')}" />`
+        : `<div class="resa-card__img-placeholder">
+             <svg width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" points="9 22 9 12 15 12 15 22"/></svg>
+           </div>`;
+
+      const prix = r.bien_prix ? (window.Utils ? Utils.formatPrix(r.bien_prix) : r.bien_prix + ' FCFA') : '—';
+      const dateDebut = r.date_debut ? (window.Utils ? Utils.formatDate(r.date_debut) : r.date_debut) : '—';
+      const dateFin = r.date_fin ? (window.Utils ? Utils.formatDate(r.date_fin) : r.date_fin) : null;
+      const TYPE_LABELS_MAP = { visite: 'Visite', location: 'Location', achat: 'Achat' };
+      const typeLabel = TYPE_LABELS_MAP[(r.type || '').toLowerCase()] || r.type || '—';
+      const statutLabel = STATUT_LABELS[r.statut] || r.statut || '—';
+      const periodeStr = dateFin ? `${dateDebut} → ${dateFin}` : `Dès le ${dateDebut}`;
+
+      return `
+        <div class="resa-card">
+          <div class="resa-card__inner">
+            ${imgHtml}
+            <div>
+              <div class="resa-card__bien-title">${escHtml(r.bien_titre || 'Bien sans titre')}</div>
+              <div class="resa-card__meta">
+                ${r.bien_localisation ? `<span>📍 ${escHtml(r.bien_localisation)}</span>` : ''}
+                <span>${prix}</span>
+                <span>${typeLabel}</span>
+                <span>${periodeStr}</span>
+              </div>
+            </div>
+            <div class="resa-card__status">
+              <span class="badge ${badgeClass(r.statut)}">${statutLabel}</span>
+              <span class="resa-card__date">${window.Utils ? Utils.formatDate(r.date_creation) : (r.date_creation || '')}</span>
+            </div>
+          </div>
+          ${buildTimeline(r.statut)}
+          ${r.statut === 'en attente' ? `
+          <div style="padding:0 1rem 1rem;display:flex;justify-content:flex-end;">
+            <button class="btn btn-secondary" style="font-size:0.8rem;padding:0.35rem 0.9rem;color:#dc2626;border-color:#dc2626;"
+              onclick="annulerReservation(${r.id})">Annuler la demande</button>
+          </div>` : ''}
+        </div>`;
+    }
+
+    function renderList(items) {
+      const container = document.getElementById('resa-list');
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <svg width="56" height="56" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            <h3>Vous n'avez pas encore de réservation</h3>
+            <p style="margin-bottom:1rem;">Explorez nos biens disponibles et faites votre première demande.</p>
+            <a href="/index.html" class="btn btn-primary">Parcourir les biens</a>
+          </div>`;
+      } else {
+        container.innerHTML = items.map(buildCard).join('');
+      }
+    }
+
+    /* ── Annuler une réservation ── */
+    async function annulerReservation(id) {
+      if (!confirm('Annuler cette demande de réservation ?')) return;
+      try {
+        await Api.put('/api/reservations/' + id + '/annuler', {});
+        Utils.showToast('Réservation annulée', 'success');
+        // Recharger la page pour refléter le changement
+        location.reload();
+      } catch (err) {
+        Utils.showToast(err.message || 'Erreur lors de l\'annulation', 'error');
+      }
+    }
+
+    /* ── Init ── */
+    document.addEventListener('DOMContentLoaded', async () => {
+      Auth.requireAuth('client');
+
+      // Active nav
+      document.getElementById('nav-reservations').classList.add('active');
+
+      // User info
+      const user = Auth.getUser();
+      if (user) {
+        document.getElementById('nav-prenom').textContent = user.prenom || user.nom || 'Client';
+      }
+
+      // Logout
+      document.getElementById('btn-logout').addEventListener('click', () => {
+        Auth.logout();
+      });
+
+      let allReservations = [];
+
+      // Fetch
+      try {
+        const res = await Api.get('/api/reservations/mes');
+        allReservations = res.data || [];
+        document.getElementById('resa-count').textContent = allReservations.length;
+        renderList(allReservations);
+      } catch (err) {
+        document.getElementById('resa-list').innerHTML = `<div class="empty-state"><p>Erreur lors du chargement des réservations.</p></div>`;
+        console.error(err);
+        return;
+      }
+
+      // Filtres
+      document.querySelectorAll('.chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          document.querySelectorAll('.chip').forEach(c => { c.classList.remove('active'); c.setAttribute('aria-pressed', 'false'); });
+          chip.classList.add('active');
+          chip.setAttribute('aria-pressed', 'true');
+          const filter = chip.dataset.filter;
+
+          let filtered;
+          if (filter === 'toutes') {
+            filtered = allReservations;
+          } else {
+            filtered = allReservations.filter(r => (r.statut || '') === filter);
+          }
+
+          document.getElementById('resa-count').textContent = filtered.length;
+          renderList(filtered);
+        });
+      });
+
+      // ── Notifications ──
+      loadNotifications();
+    });
+
+    // ── Notifications ──
+    async function loadNotifications() {
+      try {
+        const res = await Api.get('/api/notifications');
+        const badge = document.getElementById('notif-badge');
+        const list = document.getElementById('notif-list');
+        if (res.non_lues > 0) {
+          badge.style.display = 'block';
+          badge.textContent = res.non_lues > 9 ? '9+' : res.non_lues;
+        } else {
+          badge.style.display = 'none';
+        }
+        if (!res.data.length) {
+          list.innerHTML = '<div style="padding:1.5rem;text-align:center;color:var(--text-3);font-size:0.85rem;">Aucune notification</div>';
+        } else {
+          list.innerHTML = res.data.map(n => `
+            <div style="padding:0.75rem 1rem;border-bottom:1px solid var(--border);cursor:pointer;${n.lu ? 'opacity:0.6;' : 'background:rgba(176,141,87,0.08);'}"
+                 onclick="marquerLue(${n.id}, this)">
+              <div style="font-size:0.85rem;font-weight:${n.lu ? '400' : '600'};color:var(--text);">${escHtml(n.titre)}</div>
+              <div style="font-size:0.78rem;color:var(--text-3);margin-top:2px;">${escHtml(n.message || '')}</div>
+            </div>
+          `).join('');
+        }
+      } catch(e) { /* silencieux */ }
+    }
+
+    function marquerLue(id, el) {
+      Api.put('/api/notifications/' + id + '/lu', {}).catch(() => {});
+      el.style.background = '';
+      el.style.opacity = '0.6';
+      el.querySelector('div').style.fontWeight = '400';
+      const badge = document.getElementById('notif-badge');
+      const current = parseInt(badge.textContent) || 0;
+      if (current > 1) badge.textContent = current - 1;
+      else badge.style.display = 'none';
+    }
+
+    document.getElementById('btn-notif').addEventListener('click', function(e) {
+      e.stopPropagation();
+      const dd = document.getElementById('notif-dropdown');
+      dd.style.display = dd.style.display === 'none' ? 'block' : 'none';
+    });
+
+    document.addEventListener('click', () => {
+      const dd = document.getElementById('notif-dropdown');
+      if (dd) dd.style.display = 'none';
+    });
+
+    document.getElementById('btn-marquer-lues').addEventListener('click', async function(e) {
+      e.stopPropagation();
+      await Api.put('/api/notifications/lire-tout', {}).catch(() => {});
+      document.getElementById('notif-badge').style.display = 'none';
+      document.querySelectorAll('#notif-list > div').forEach(el => {
+        el.style.background = '';
+        el.style.opacity = '0.6';
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Connexion — Teranga Immo</title>
+  <link rel="stylesheet" href="/style.css" />
+  <script src="/js/utils.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+</head>
+<body>
+
+  <div class="auth-page">
+
+    <!-- Logo -->
+    <a href="/index.html" class="auth-logo">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/>
+        <path d="M9 21V12h6v9"/>
+      </svg>
+      Teranga <span>Immo</span>
+    </a>
+
+    <!-- Retour au site -->
+    <a href="/index.html" style="display:inline-flex;align-items:center;gap:0.4rem;color:#888;font-size:0.85rem;text-decoration:none;margin-bottom:1.25rem;transition:color 0.2s;" onmouseover="this.style.color='#B08D57'" onmouseout="this.style.color='#888'">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+      </svg>
+      Retour au site
+    </a>
+
+    <!-- Card -->
+    <div class="auth-card">
+      <h1 class="auth-title">Connexion</h1>
+      <p class="auth-subtitle">Accédez à votre espace personnel</p>
+
+      <form id="login-form" novalidate>
+
+        <!-- Email -->
+        <div class="form-group" style="margin-bottom: 1.25rem;">
+          <label for="email" class="form-label">Adresse e-mail</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            class="form-input"
+            placeholder="vous@exemple.com"
+            autocomplete="email"
+            required
+            aria-required="true"
+            aria-describedby="email-error"
+          />
+          <span class="form-error-msg" id="email-error">Veuillez saisir une adresse e-mail valide.</span>
+        </div>
+
+        <!-- Mot de passe -->
+        <div class="form-group" style="margin-bottom: 1.75rem;">
+          <label for="password" class="form-label">Mot de passe</label>
+          <div class="input-wrapper">
+            <input
+              type="password"
+              id="password"
+              name="password"
+              class="form-input"
+              placeholder="Votre mot de passe"
+              autocomplete="current-password"
+              required
+              aria-required="true"
+              aria-describedby="password-error"
+              style="padding-right: 2.8rem;"
+            />
+            <button type="button" class="input-toggle" id="toggle-password" aria-label="Afficher/masquer le mot de passe">
+              <!-- Eye icon -->
+              <svg id="eye-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <!-- Eye-off icon (hidden by default) -->
+              <svg id="eye-off-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            </button>
+          </div>
+          <span class="form-error-msg" id="password-error">Veuillez saisir votre mot de passe.</span>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn btn--primary btn-primary" id="submit-btn" style="width:100%; padding: 12px 20px; font-size: 0.95rem;">
+          <span class="spinner" id="btn-spinner" style="display:none; border-color: rgba(15,23,42,0.3); border-top-color: #0f172a;"></span>
+          <span id="btn-label">Se connecter</span>
+        </button>
+
+      </form>
+
+      <div class="auth-footer" style="margin-top:0.75rem;">
+        <a href="/forgot-password.html" style="color:#888;font-size:0.85rem;">Mot de passe oublié ?</a>
+      </div>
+      <div class="auth-footer">
+        Pas encore de compte ?
+        <a href="/register.html">S'inscrire</a>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ── Toggle show/hide password ──
+    const pwdInput     = document.getElementById('password');
+    const toggleBtn    = document.getElementById('toggle-password');
+    const eyeIcon      = document.getElementById('eye-icon');
+    const eyeOffIcon   = document.getElementById('eye-off-icon');
+
+    toggleBtn.addEventListener('click', () => {
+      const isHidden = pwdInput.type === 'password';
+      pwdInput.type = isHidden ? 'text' : 'password';
+      eyeIcon.style.display    = isHidden ? 'none'  : 'block';
+      eyeOffIcon.style.display = isHidden ? 'block' : 'none';
+    });
+
+    // ── Message session expirée ──
+    if (new URLSearchParams(window.location.search).get('session_expirée') === '1') {
+      const banner = document.createElement('div');
+      banner.style.cssText = 'background:#FEF3CD;border:1px solid #FBBF24;color:#92400E;border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:0.875rem;text-align:center;';
+      banner.textContent = 'Votre session a expiré. Veuillez vous reconnecter.';
+      document.querySelector('.auth-card').insertBefore(banner, document.querySelector('.auth-form'));
+    }
+
+    // ── Récupérer l'éventuel paramètre redirect (relatif uniquement) ──
+    function getRedirectUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const raw = params.get('redirect');
+      if (!raw) return null;
+      // N'accepter que les chemins relatifs (commençant par /) pour éviter l'open redirect
+      if (/^\/[^/\\]/.test(raw) || raw === '/') return raw;
+      return null;
+    }
+
+    // ── Gestion du formulaire ──
+    const form       = document.getElementById('login-form');
+    const submitBtn  = document.getElementById('submit-btn');
+    const btnLabel   = document.getElementById('btn-label');
+    const btnSpinner = document.getElementById('btn-spinner');
+
+    function setLoading(loading) {
+      submitBtn.disabled = loading;
+      submitBtn.classList.toggle('btn-loading', loading);
+      btnLabel.textContent  = loading ? 'Connexion…' : 'Se connecter';
+      btnSpinner.style.display = loading ? 'block' : 'none';
+    }
+
+    function showFieldError(id, msg) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.textContent = msg;
+        el.classList.add('visible');
+      }
+    }
+
+    function clearErrors() {
+      document.querySelectorAll('.form-error-msg').forEach(el => el.classList.remove('visible'));
+      document.querySelectorAll('.form-input').forEach(el => el.classList.remove('error'));
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      clearErrors();
+
+      const email    = form.email.value.trim();
+      const password = form.password.value;
+
+      let valid = true;
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showFieldError('email-error', 'Veuillez saisir une adresse e-mail valide.');
+        document.getElementById('email').classList.add('error');
+        valid = false;
+      }
+      if (!password) {
+        showFieldError('password-error', 'Veuillez saisir votre mot de passe.');
+        document.getElementById('password').classList.add('error');
+        valid = false;
+      }
+      if (!valid) return;
+
+      setLoading(true);
+
+      try {
+        const user = await window.Auth.login(email, password);
+
+        window.Utils.showToast('Connexion réussie ! Bienvenue ' + (user.prenom || user.nom || '') + '.', 'success');
+
+        // Redirect selon rôle ou paramètre redirect
+        const redirectUrl = getRedirectUrl();
+        setTimeout(() => {
+          if (redirectUrl) {
+            window.location.href = redirectUrl;
+          } else if (user.role === 'admin') {
+            window.location.href = '/admin/dashboard.html';
+          } else {
+            window.location.href = '/client/dashboard.html';
+          }
+        }, 800);
+
+      } catch (err) {
+        window.Utils.showToast(err.message || 'Identifiants incorrects.', 'error');
+        setLoading(false);
+      }
+    }
+
+    form.addEventListener('submit', handleLogin);
+
+    // Si déjà connecté, rediriger
+    (function checkAlreadyLoggedIn() {
+      const user = window.Auth.getUser();
+      if (user) {
+        if (user.role === 'admin') window.location.href = '/admin/dashboard.html';
+        else window.location.href = '/client/dashboard.html';
+      }
+    })();
+  </script>
+
+</body>
+</html>

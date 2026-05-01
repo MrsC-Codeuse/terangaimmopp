@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nos Biens — Teranga Immo</title>
+  <meta name="description" content="Consultez toutes nos annonces immobilières au Sénégal : villas, appartements, maisons, terrains et bureaux à vendre ou à louer." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Teranga Immo" />
+  <meta property="og:title" content="Nos Biens Immobiliers — Teranga Immo" />
+  <meta property="og:description" content="Villas, appartements, maisons, terrains à vendre ou à louer au Sénégal. Filtrez par type, localisation et budget." />
+  <meta property="og:url" content="https://terangaimmo.sn/listing.html" />
+  <meta property="og:image" content="https://terangaimmo.sn/og-image.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Nos Biens Immobiliers — Teranga Immo" />
+  <meta name="twitter:description" content="Villas, appartements, maisons, terrains à vendre ou à louer au Sénégal." />
+  <meta name="twitter:image" content="https://terangaimmo.sn/og-image.jpg" />
+
+  <!-- Tailwind CSS CDN v3 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/frontend.css">
+  <script src="/js/settings-loader.js" defer></script>
+
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        colors: {
+          gold:  { DEFAULT:'#B08D57', light:'#F0E6D3', hover:'#9A7A45', dark:'#7A5E2E' },
+          ink:   { DEFAULT:'#0F0F0F', 2:'#252525',    3:'#5A5A5A',    4:'#A0A0A0'  },
+          cream: { DEFAULT:'#F8F4EF', 2:'#EDE7DC',    3:'#DDD5C8'                  }
+        },
+        fontFamily: { heading:['"Cormorant Garamond"','serif'], body:['"Jost"','Inter','sans-serif'] }
+      }}
+    }
+  </script>
+
+  <style>
+    body { font-family: 'Jost', sans-serif; background-color: #F8F4EF; color: #0F0F0F; }
+    /* Slider luxury */
+    input[type=range] { -webkit-appearance: none; appearance: none; height: 2px; border-radius: 1px; background: #DDD5C8; outline: none; }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #B08D57; cursor: pointer; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+    input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #B08D57; cursor: pointer; border: 2px solid #fff; }
+    /* Checkbox luxury */
+    .custom-check input[type=checkbox] { appearance: none; -webkit-appearance: none; width: 16px; height: 16px; border: 1.5px solid #DDD5C8; border-radius: 2px; cursor: pointer; transition: all 0.2s; flex-shrink: 0; margin-top: 1px; }
+    .custom-check input[type=checkbox]:checked { background: #B08D57; border-color: #B08D57; background-image: url("data:image/svg+xml,%3Csvg width='10' height='8' viewBox='0 0 10 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 4L3.5 6.5L9 1' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: center; }
+    /* Radio luxury */
+    .custom-radio input[type=radio] { appearance: none; -webkit-appearance: none; width: 16px; height: 16px; border: 1.5px solid #DDD5C8; border-radius: 50%; cursor: pointer; transition: all 0.2s; flex-shrink: 0; margin-top: 1px; }
+    .custom-radio input[type=radio]:checked { border-color: #B08D57; background: radial-gradient(circle, #B08D57 50%, transparent 52%); }
+    /* Card hover */
+    .card-bien { transition: all 0.35s cubic-bezier(0.4,0,0.2,1); border-radius: 4px !important; }
+    .card-bien:hover { transform: translateY(-5px); box-shadow: 0 20px 48px rgba(0,0,0,0.09); border-color: #B08D57 !important; }
+    .rounded-2xl { border-radius: 4px !important; }
+    .rounded-xl  { border-radius: 3px !important; }
+    /* Fade-in */
+    .fade-in { opacity: 0; transform: translateY(16px); transition: opacity 0.5s ease, transform 0.5s ease; }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+    /* Mobile drawer */
+    #filter-drawer { transition: transform 0.3s ease; }
+    /* Liste vue */
+    .vue-liste .card-bien { display: flex; flex-direction: row; }
+    .vue-liste .card-bien .card-img { width: 200px; min-width: 200px; height: auto; }
+    .vue-liste .card-bien .card-img img, .vue-liste .card-bien .card-img .img-placeholder { height: 100%; }
+    @media (max-width: 640px) { .vue-liste .card-bien { flex-direction: column; } .vue-liste .card-bien .card-img { width: 100%; min-width: unset; } }
+    /* Prix sérif */
+    .prix-card { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 600; color: #0F0F0F; }
+    /* Navbar */
+    #navbar { border-bottom: 1px solid rgba(255,255,255,0.08); box-shadow: none; background: #1C1C1C; }
+    .navbar-scrolled { box-shadow: 0 4px 24px rgba(0,0,0,0.5) !important; }
+    .nav-link { position:relative; display:inline-block; padding:0.3rem 0.85rem; border-radius:999px; color:rgba(255,255,255,0.6); font-size:0.875rem; font-weight:500; transition:color 0.2s, background 0.2s; text-decoration:none; }
+    .nav-link::after { content:''; position:absolute; bottom:3px; left:50%; transform:translateX(-50%); width:0; height:1px; background:#B08D57; border-radius:2px; transition:width 0.25s ease; }
+    .nav-link:hover { color:#B08D57; }
+    .nav-link:hover::after { width:40%; }
+    .nav-link.nav-active { background:rgba(176,141,87,0.12); color:#B08D57; font-weight:600; }
+    .nav-link.nav-active::after { display:none; }
+    .nav-connexion { border:1px solid rgba(255,255,255,0.2); border-radius:999px; padding:0.3rem 1.1rem; color:rgba(255,255,255,0.7); font-size:0.875rem; font-weight:500; transition:border-color 0.25s, color 0.25s; background:transparent; text-decoration:none; display:inline-block; }
+    .nav-connexion:hover { border-color:#B08D57; color:#B08D57; }
+  </style>
+</head>
+<body class="bg-cream font-body text-ink">
+
+  <!-- ============================= NAVBAR ============================= -->
+  <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 bg-white shadow-sm" style="height:70px;">
+    <div class="max-w-7xl mx-auto px-4 h-full flex items-center justify-between">
+
+      <!-- Logo -->
+      <a href="/index.html" class="flex items-center gap-2 text-white no-underline">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#B08D57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/>
+          <path d="M9 21V12h6v9"/>
+        </svg>
+        <span class="font-heading text-xl text-white">Teranga <strong class="text-gold">Immo</strong></span>
+      </a>
+
+      <!-- Liens desktop -->
+      <ul class="hidden md:flex items-center gap-6 list-none m-0 p-0">
+        <li><a href="/index.html" class="nav-link">Accueil</a></li>
+        <li><a href="/listing.html" class="nav-link nav-active">Nos biens</a></li>
+        <li><a href="/apropos.html" class="nav-link">À propos</a></li>
+        <li><a href="/contact.html" class="nav-link">Contact</a></li>
+      </ul>
+
+      <!-- Auth zone -->
+      <div class="hidden md:flex items-center gap-3" id="nav-auth-zone">
+        <a href="/login.html" class="nav-connexion" id="nav-login">Connexion</a>
+        <a href="/register.html" class="bg-gold hover:bg-gold-hover text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors no-underline" id="nav-register">S'inscrire</a>
+      </div>
+      <div class="hidden items-center gap-3" id="nav-user-zone">
+        <span class="text-sm font-medium text-white/80" id="nav-username"></span>
+        <a href="/client/dashboard.html" class="text-gold hover:text-gold-hover text-sm font-medium no-underline">Mon espace</a>
+        <button onclick="logoutUser()" class="text-sm text-white/40 hover:text-white transition-colors bg-transparent border-none cursor-pointer">Déconnexion</button>
+      </div>
+
+      <!-- Hamburger mobile -->
+      <button id="hamburger" class="md:hidden flex flex-col gap-1.5 p-2" onclick="toggleMobileMenu()">
+        <span class="block w-6 h-0.5 bg-white transition-all" id="hb1"></span>
+        <span class="block w-6 h-0.5 bg-white transition-all" id="hb2"></span>
+        <span class="block w-6 h-0.5 bg-white transition-all" id="hb3"></span>
+      </button>
+    </div>
+
+    <!-- Menu mobile -->
+    <div id="mobile-menu" class="hidden md:hidden border-t px-4 py-4 space-y-3" style="background:#1C1C1C;border-color:rgba(255,255,255,0.08);">
+      <a href="/index.html" class="block text-white/60 hover:text-gold text-sm font-medium py-1 no-underline transition-colors">Accueil</a>
+      <a href="/listing.html" class="block text-gold text-sm font-semibold py-1 no-underline">Nos biens</a>
+      <a href="/apropos.html" class="block text-white/60 hover:text-gold text-sm font-medium py-1 no-underline transition-colors">À propos</a>
+      <a href="/contact.html" class="block text-white/60 hover:text-gold text-sm font-medium py-1 no-underline transition-colors">Contact</a>
+      <div class="pt-2 border-t flex gap-3" style="border-color:rgba(255,255,255,0.08);">
+        <a href="/login.html" class="text-white/70 hover:text-gold text-sm font-medium no-underline transition-colors">Connexion</a>
+        <a href="/register.html" class="bg-gold text-white text-sm font-semibold px-3 py-1.5 rounded-lg no-underline">S'inscrire</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ============================= BREADCRUMB ============================= -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-[86px] pb-2">
+    <p class="text-sm text-ink-4">
+      <a href="/index.html" class="hover:text-gold transition-colors">Accueil</a>
+      <span class="mx-2 text-ink-4">›</span>
+      <span class="text-ink-3">Nos biens</span>
+    </p>
+  </div>
+
+  <!-- ============================= PAGE HEADER ============================= -->
+  <header class="pt-0">
+    <div class="bg-ink" style="min-height:180px;">
+      <div class="max-w-7xl mx-auto px-4 py-12 flex flex-col justify-center h-full">
+        <h1 class="font-heading text-white mb-2" style="font-size:2.5rem; line-height:1.2;">Nos Biens Immobiliers</h1>
+        <!-- Fil d'ariane -->
+        <p class="text-white/60 text-sm mb-4">
+          <a href="/index.html" class="hover:text-white transition-colors no-underline text-white/60">Accueil</a>
+          <span class="mx-2">&gt;</span>
+          <span class="text-white/90">Nos biens</span>
+        </p>
+        <!-- Compteur dynamique -->
+        <p class="text-gold font-semibold text-lg" id="header-count">Chargement…</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================= MOBILE : bouton filtres ============================= -->
+  <div class="lg:hidden bg-white border-b border-cream-3 px-4 py-3 flex items-center justify-between sticky top-[70px] z-40">
+    <span class="text-sm text-ink-3 font-medium" id="mobile-count">— biens</span>
+    <button onclick="toggleFilterDrawer()" class="flex items-center gap-2 bg-gold text-white text-sm font-semibold px-4 py-2 rounded-lg">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M11 18h2"/></svg>
+      Filtres
+    </button>
+  </div>
+
+  <!-- ============================= FILTER DRAWER MOBILE ============================= -->
+  <div id="filter-overlay" class="fixed inset-0 bg-black/50 z-50 hidden lg:hidden" onclick="toggleFilterDrawer()"></div>
+  <div id="filter-drawer" class="fixed top-0 left-0 h-full w-80 bg-white z-50 overflow-y-auto transform -translate-x-full lg:hidden shadow-2xl">
+    <div class="flex items-center justify-between p-4 border-b border-cream-3">
+      <h2 class="font-heading text-xl text-ink">Filtres</h2>
+      <button onclick="toggleFilterDrawer()" class="p-2 text-ink-4 hover:text-ink">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="p-4" id="drawer-filter-content"><!-- rempli par JS --></div>
+  </div>
+
+  <!-- ============================= MAIN CONTENT ============================= -->
+  <main class="max-w-7xl mx-auto px-4 py-8">
+    <div class="flex gap-8 items-start">
+
+      <!-- ===== SIDEBAR FILTRES (desktop) ===== -->
+      <aside class="hidden lg:block w-72 flex-shrink-0 sticky top-24">
+        <div class="bg-white rounded-xl shadow border border-cream-3 p-6">
+          <!-- Entête filtres -->
+          <div class="flex items-center justify-between mb-6">
+            <h2 class="font-heading text-xl text-ink">Filtres</h2>
+            <button onclick="resetFilters()" class="text-xs text-gold hover:text-gold-hover font-medium transition-colors">Réinitialiser</button>
+          </div>
+
+          <!-- Type de bien -->
+          <div class="mb-6">
+            <h3 class="text-sm font-semibold text-ink uppercase tracking-wide mb-3">Type de bien</h3>
+            <div class="space-y-2.5">
+              <label class="custom-check flex items-center gap-2.5 cursor-pointer">
+                <input type="checkbox" data-type="true" value="maison" id="type-maison" onchange="applyFilters()">
+                <span class="text-sm text-ink-3">Maison</span>
+              </label>
+              <label class="custom-check flex items-center gap-2.5 cursor-pointer">
+                <input type="checkbox" data-type="true" value="villa" id="type-villa" onchange="applyFilters()">
+                <span class="text-sm text-ink-3">Villa</span>
+              </label>
+              <label class="custom-check flex items-center gap-2.5 cursor-pointer">
+                <input type="checkbox" data-type="true" value="appartement" id="type-appart" onchange="applyFilters()">
+                <span class="text-sm text-ink-3">Appartement</span>
+              </label>
+              <label class="custom-check flex items-center gap-2.5 cursor-pointer">
+                <input type="checkbox" data-type="true" value="terrain" id="type-terrain" onchange="applyFilters()">
+                <span class="text-sm text-ink-3">Terrain</span>
+              </label>
+              <label class="custom-check flex items-center gap-2.5 cursor-pointer">
+                <input type="checkbox" data-type="true" value="bureau" id="type-bureau" onchange="applyFilters()">
+                <span class="text-sm text-ink-3">Bureau</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Statut -->
+          <div class="mb-6">
+            <h3 class="text-sm font-semibold text-ink uppercase tracking-wide mb-3">Statut</h3>
+            <div class="space-y-2.5">
+              <label class="custom-radio flex items-center gap-2.5 cursor-pointer">
+                <input type="radio" name="statut" value="tous" checked onchange="applyFilters()">
+                <span class="text-sm text-ink-3">Tous</span>
+              </label>
+              <label class="custom-radio flex items-center gap-2.5 cursor-pointer">
+                <input type="radio" name="statut" value="à vendre" onchange="applyFilters()">
+                <span class="text-sm text-ink-3">À vendre</span>
+              </label>
+              <label class="custom-radio flex items-center gap-2.5 cursor-pointer">
+                <input type="radio" name="statut" value="à louer" onchange="applyFilters()">
+                <span class="text-sm text-ink-3">À louer</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Budget slider -->
+          <div class="mb-6">
+            <h3 class="text-sm font-semibold text-ink uppercase tracking-wide mb-3">Budget maximum</h3>
+            <input type="range" id="budget-slider" min="0" max="500000000" step="5000000" value="500000000" class="w-full mb-3" oninput="updateBudgetDisplay(); debouncedApplyFilters()">
+            <div class="flex justify-between text-xs text-ink-4">
+              <span>0 FCFA</span>
+              <span id="budget-display" class="text-gold font-semibold">500 000 000 FCFA</span>
+            </div>
+          </div>
+
+          <!-- Superficie -->
+          <div class="mb-6">
+            <h3 class="text-sm font-semibold text-ink uppercase tracking-wide mb-3">Superficie (m²)</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-xs text-ink-4 mb-1 block">Min</label>
+                <input type="number" id="sup-min" placeholder="0" min="0" class="w-full border border-cream-3 rounded-lg px-3 py-2 text-sm text-ink focus:outline-none focus:border-gold" oninput="applyFilters()">
+              </div>
+              <div>
+                <label class="text-xs text-ink-4 mb-1 block">Max</label>
+                <input type="number" id="sup-max" placeholder="∞" min="0" class="w-full border border-cream-3 rounded-lg px-3 py-2 text-sm text-ink focus:outline-none focus:border-gold" oninput="applyFilters()">
+              </div>
+            </div>
+          </div>
+
+          <!-- Bouton appliquer -->
+          <button onclick="applyFilters()" class="w-full bg-gold hover:bg-gold-hover text-white font-semibold py-3 rounded-xl transition-colors text-sm">
+            Appliquer les filtres
+          </button>
+        </div>
+      </aside>
+
+      <!-- ===== GRILLE DES BIENS ===== -->
+      <section class="flex-1 min-w-0">
+
+        <!-- Barre du haut -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <p class="text-sm text-ink-3" id="results-count">— biens trouvés</p>
+          <div class="flex items-center gap-3">
+            <!-- Tri -->
+            <select id="sort-select" onchange="handleSort()" class="border border-cream-3 rounded-lg px-3 py-2 text-sm text-ink bg-white focus:outline-none focus:border-gold cursor-pointer">
+              <option value="recent">Plus récents</option>
+              <option value="prix-asc">Prix croissant</option>
+              <option value="prix-desc">Prix décroissant</option>
+              <option value="surface">Surface</option>
+            </select>
+            <!-- Toggle vue -->
+            <div class="flex border border-cream-3 rounded-lg overflow-hidden">
+              <button id="btn-grille" onclick="setView('grille')" class="p-2 bg-gold text-white transition-colors" title="Vue grille">
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5zM9 2.5A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5zM1 10.5A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5zM9 10.5A1.5 1.5 0 0 1 10.5 9h3A1.5 1.5 0 0 1 15 10.5v3A1.5 1.5 0 0 1 13.5 15h-3A1.5 1.5 0 0 1 9 13.5z"/></svg>
+              </button>
+              <button id="btn-liste" onclick="setView('liste')" class="p-2 bg-white text-ink-4 hover:bg-cream-2 transition-colors" title="Vue liste">
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grille / Liste -->
+        <div id="biens-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          <!-- Cartes injectées par JS -->
+        </div>
+
+        <!-- Message vide -->
+        <div id="empty-state" class="hidden">
+          <div class="col-span-3 text-center py-20">
+            <svg width="64" height="64" fill="none" stroke="#B08D57" stroke-width="1.5" viewBox="0 0 24 24" class="mx-auto"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>
+            <h3 class="font-heading text-xl font-bold text-ink mt-4 mb-2">Aucun bien trouvé</h3>
+            <p class="text-ink-4 text-sm mb-6">Essayez d'élargir vos critères de recherche</p>
+            <div class="flex flex-wrap justify-center gap-3">
+              <button onclick="resetFilters()" class="btn-gold-outline text-sm px-5 py-2 rounded-full border border-gold text-gold hover:bg-gold hover:text-white transition-colors">Réinitialiser les filtres</button>
+              <a href="/contact.html" class="text-sm px-5 py-2 rounded-full border border-ink-3 text-ink-3 hover:border-gold hover:text-gold transition-colors">Nous contacter</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pagination -->
+        <div id="pagination" class="flex items-center justify-center gap-2 mt-10"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ============================= FOOTER ============================= -->
+  <footer class="mt-20" style="background:#1C1C1C;">
+    <div class="max-w-7xl mx-auto px-4 py-16">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+
+        <!-- Col 1 : Logo & description -->
+        <div>
+          <div class="flex items-center gap-2 mb-4">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B08D57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/>
+              <path d="M9 21V12h6v9"/>
+            </svg>
+            <span class="font-heading text-lg text-white">Teranga <strong class="text-gold">Immo</strong></span>
+          </div>
+          <p class="text-white/50 text-sm leading-relaxed">L'immobilier premium au Sénégal. Trouvez le bien idéal parmi notre sélection exclusive.</p>
+        </div>
+
+        <!-- Col 2 : Liens rapides -->
+        <div>
+          <h4 class="text-white font-semibold text-sm uppercase tracking-wider mb-4">Navigation</h4>
+          <ul class="space-y-2 list-none p-0 m-0">
+            <li><a href="/index.html" class="text-white/50 hover:text-gold text-sm transition-colors no-underline">Accueil</a></li>
+            <li><a href="/listing.html" class="text-white/50 hover:text-gold text-sm transition-colors no-underline">Nos biens</a></li>
+            <li><a href="/apropos.html" class="text-white/50 hover:text-gold text-sm transition-colors no-underline">À propos</a></li>
+            <li><a href="/contact.html" class="text-white/50 hover:text-gold text-sm transition-colors no-underline">Contact</a></li>
+          </ul>
+        </div>
+
+        <!-- Col 3 : Types de biens -->
+        <div>
+          <h4 class="text-white font-semibold text-sm uppercase tracking-wider mb-4">Types de biens</h4>
+          <ul class="space-y-2 list-none p-0 m-0">
+            <li><a href="/listing.html?type=villa" class="text-white/50 hover:text-gold text-sm transition-colors no-underline">Villas</a></li>
+            <li><a href="/listing.html?type=appartement" class="text-white/50 hover:text-gold text-sm transition-colors no-underline">Appartements</a></li>
+            <li><a href="/listing.html?type=maison" class="text-white/50 hover:text-gold text-sm transition-colors no-underline">Maisons</a></li>
+            <li><a href="/listing.html?type=terrain" class="text-white/50 hover:text-gold text-sm transition-colors no-underline">Terrains</a></li>
+            <li><a href="/listing.html?type=bureau" class="text-white/50 hover:text-gold text-sm transition-colors no-underline">Bureaux</a></li>
+          </ul>
+        </div>
+
+        <!-- Col 4 : Contact -->
+        <div>
+          <h4 class="text-white font-semibold text-sm uppercase tracking-wider mb-4">Contact</h4>
+          <ul class="space-y-3 list-none p-0 m-0">
+            <li class="flex items-start gap-2.5 text-white/50 text-sm">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" class="mt-0.5 flex-shrink-0 text-gold"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Dakar, Sénégal
+            </li>
+            <li class="flex items-start gap-2.5 text-white/50 text-sm">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" class="mt-0.5 flex-shrink-0 text-gold"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1.22h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.77a16 16 0 0 0 6.29 6.29l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              +221 77 000 00 00
+            </li>
+            <li class="flex items-start gap-2.5 text-white/50 text-sm">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" class="mt-0.5 flex-shrink-0 text-gold"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              contact@terangaimmo.sn
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Copyright -->
+      <div class="border-t border-white/10 mt-12 pt-6 text-center text-white/30 text-xs">
+        &copy; 2026 Teranga Immo. Tous droits réservés. —
+          <a href="/mentions-legales.html" class="text-white/30 hover:text-white/60 transition-colors">Mentions légales</a> ·
+          <a href="/cgu.html" class="text-white/30 hover:text-white/60 transition-colors">CGU</a> ·
+          <a href="/confidentialite.html" class="text-white/30 hover:text-white/60 transition-colors">Confidentialité</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================= JAVASCRIPT ============================= -->
+  <script>
+
+    // ======== STATE ========
+    let currentView = 'grille';
+    let currentPage = 1;
+    let totalPages  = 1;
+    const PAGE_SIZE = 6;
+
+    // ======== UTILS ========
+    function formatPrix(prix, statut) {
+      const formatted = prix.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      return statut === 'à louer' ? `${formatted} FCFA/mois` : `${formatted} FCFA`;
+    }
+
+    function typeLabel(type) {
+      const map = { villa:'Villa', maison:'Maison', appartement:'Appartement', terrain:'Terrain', bureau:'Bureau' };
+      return map[type] || type;
+    }
+
+    function typeBadgeClass(type) {
+      const map = {
+        villa: 'bg-purple-100 text-purple-700',
+        maison: 'bg-amber-50 text-amber-800',
+        appartement: 'bg-indigo-100 text-indigo-700',
+        terrain: 'bg-green-100 text-green-700',
+        bureau: 'bg-orange-100 text-orange-700',
+      };
+      return map[type] || 'bg-cream-2 text-ink-3';
+    }
+
+    // ======== AUTH ========
+    function initAuth() {
+      const user = JSON.parse(sessionStorage.getItem('teranga_user') || 'null');
+      if (user) {
+        document.getElementById('nav-auth-zone').classList.add('hidden');
+        const uz = document.getElementById('nav-user-zone');
+        uz.classList.remove('hidden');
+        uz.classList.add('flex');
+        document.getElementById('nav-username').textContent = user.prenom || user.email || '';
+      }
+    }
+
+    function logoutUser() {
+      sessionStorage.removeItem('teranga_user');
+      fetch('/api/auth/logout', { method: 'POST', credentials: 'include' })
+        .finally(() => window.location.reload());
+    }
+
+    // ======== MOBILE MENU ========
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    // ======== FILTER DRAWER MOBILE ========
+    function toggleFilterDrawer() {
+      const drawer = document.getElementById('filter-drawer');
+      const overlay = document.getElementById('filter-overlay');
+      const isOpen = !drawer.classList.contains('-translate-x-full');
+      if (isOpen) {
+        drawer.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+      } else {
+        drawer.classList.remove('-translate-x-full');
+        overlay.classList.remove('hidden');
+
+        // Clone le HTML des filtres dans le drawer
+        const content = document.getElementById('drawer-filter-content');
+        content.innerHTML = document.querySelector('aside .bg-white').innerHTML;
+
+        // Synchroniser l'état actuel vers les éléments clonés
+        document.querySelectorAll('aside [data-type]').forEach(orig => {
+          const clone = content.querySelector(`[data-type][value="${orig.value}"]`);
+          if (clone) clone.checked = orig.checked;
+        });
+        const origStatut = document.querySelector('aside [name="statut"]:checked');
+        if (origStatut) {
+          const cloneStatut = content.querySelector(`[name="statut"][value="${origStatut.value}"]`);
+          if (cloneStatut) cloneStatut.checked = true;
+        }
+        const sliderOrig = document.getElementById('budget-slider');
+        const sliderClone = content.querySelector('input[type="range"]');
+        if (sliderClone) sliderClone.value = sliderOrig.value;
+        const supMinClone = content.querySelectorAll('input[type="number"]')[0];
+        const supMaxClone = content.querySelectorAll('input[type="number"]')[1];
+        if (supMinClone) supMinClone.value = document.getElementById('sup-min').value;
+        if (supMaxClone) supMaxClone.value = document.getElementById('sup-max').value;
+
+        // Remplacer le bouton "Appliquer" du clone pour lire depuis le clone
+        const applyBtn = content.querySelector('button[onclick="applyFilters()"]');
+        if (applyBtn) {
+          applyBtn.onclick = function () {
+            // Synchro clone → originaux
+            content.querySelectorAll('[data-type]').forEach(c => {
+              const o = document.querySelector(`aside [data-type][value="${c.value}"]`);
+              if (o) o.checked = c.checked;
+            });
+            const clonedStatut = content.querySelector('[name="statut"]:checked');
+            if (clonedStatut) {
+              document.querySelectorAll('aside [name="statut"]').forEach(r => { r.checked = r.value === clonedStatut.value; });
+            }
+            if (sliderClone) { sliderOrig.value = sliderClone.value; updateBudgetDisplay(); }
+            if (supMinClone) document.getElementById('sup-min').value = supMinClone.value;
+            if (supMaxClone) document.getElementById('sup-max').value = supMaxClone.value;
+
+            toggleFilterDrawer();
+            fetchAndRender(1);
+          };
+        }
+      }
+    }
+
+    // ======== BUDGET DISPLAY ========
+    function updateBudgetDisplay() {
+      const val = parseInt(document.getElementById('budget-slider').value);
+      const formatted = val.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      document.getElementById('budget-display').textContent = `${formatted} FCFA`;
+    }
+
+    // ======== FILTRES ========
+    function buildParams(page) {
+      const p = new URLSearchParams();
+      p.set('page', page);
+      p.set('limit', PAGE_SIZE);
+      p.set('all', '1');
+
+      const types = Array.from(document.querySelectorAll('[data-type]:checked')).map(c => c.value);
+      types.forEach(t => p.append('type', t));
+
+      const statut = document.querySelector('[name="statut"]:checked')?.value;
+      if (statut && statut !== 'tous') p.set('statut', statut);
+
+      const budget = parseInt(document.getElementById('budget-slider').value);
+      if (budget < 500000000) p.set('budget', budget);
+
+      const supMin = document.getElementById('sup-min').value;
+      const supMax = document.getElementById('sup-max').value;
+      if (supMin) p.set('sup_min', supMin);
+      if (supMax) p.set('sup_max', supMax);
+
+      const sort = document.getElementById('sort-select').value;
+      if (sort !== 'recent') p.set('sort', sort);
+
+      return p;
+    }
+
+    const FILTERS_KEY = 'teranga_listing_filters';
+
+    function saveFilters() {
+      const types  = Array.from(document.querySelectorAll('[data-type]:checked')).map(c => c.value);
+      const statut = document.querySelector('[name="statut"]:checked')?.value || 'tous';
+      const budget = document.getElementById('budget-slider').value;
+      const supMin = document.getElementById('sup-min').value;
+      const supMax = document.getElementById('sup-max').value;
+      const sort   = document.getElementById('sort-select').value;
+      localStorage.setItem(FILTERS_KEY, JSON.stringify({ types, statut, budget, supMin, supMax, sort }));
+    }
+
+    function restoreFilters() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(FILTERS_KEY));
+        if (!saved) return;
+        document.querySelectorAll('[data-type]').forEach(c => { c.checked = saved.types?.includes(c.value) || false; });
+        const statutEl = document.querySelector(`[name="statut"][value="${saved.statut || 'tous'}"]`);
+        if (statutEl) statutEl.checked = true;
+        if (saved.budget) {
+          document.getElementById('budget-slider').value = saved.budget;
+          const n = parseInt(saved.budget);
+          document.getElementById('budget-display').textContent = isNaN(n) ? '500 000 000 FCFA' : n.toLocaleString('fr-FR') + ' FCFA';
+        }
+        if (saved.supMin) document.getElementById('sup-min').value = saved.supMin;
+        if (saved.supMax) document.getElementById('sup-max').value = saved.supMax;
+        if (saved.sort)   document.getElementById('sort-select').value = saved.sort;
+      } catch (_) {}
+    }
+
+    function applyFilters() { saveFilters(); fetchAndRender(1); }
+
+    let _sliderTimer = null;
+    function debouncedApplyFilters() {
+      clearTimeout(_sliderTimer);
+      _sliderTimer = setTimeout(applyFilters, 300);
+    }
+
+    function resetFilters() {
+      document.querySelectorAll('[data-type]').forEach(c => c.checked = false);
+      document.querySelector('[name="statut"][value="tous"]').checked = true;
+      document.getElementById('budget-slider').value = 500000000;
+      document.getElementById('budget-display').textContent = '500 000 000 FCFA';
+      document.getElementById('sup-min').value = '';
+      document.getElementById('sup-max').value = '';
+      localStorage.removeItem(FILTERS_KEY);
+      fetchAndRender(1);
+    }
+
+    function handleSort() { saveFilters(); fetchAndRender(1); }
+
+    // ======== VUE ========
+    function setView(view) {
+      currentView = view;
+      const grid = document.getElementById('biens-grid');
+      const btnGrille = document.getElementById('btn-grille');
+      const btnListe = document.getElementById('btn-liste');
+      if (view === 'grille') {
+        grid.className = 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6';
+        btnGrille.classList.replace('bg-white','bg-gold');
+        btnGrille.classList.replace('text-ink-4','text-white');
+        btnListe.classList.replace('bg-gold','bg-white');
+        btnListe.classList.replace('text-white','text-ink-4');
+      } else {
+        grid.className = 'vue-liste flex flex-col gap-4';
+        btnListe.classList.replace('bg-white','bg-gold');
+        btnListe.classList.replace('text-ink-4','text-white');
+        btnGrille.classList.replace('bg-gold','bg-white');
+        btnGrille.classList.replace('text-white','text-ink-4');
+      }
+      fetchAndRender(currentPage);
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    // ======== CARDS ========
+    function buildCard(bien) {
+      const statutBadgeMap = {
+        'à louer':  { bg:'#B08D57', label:'À louer'  },
+        'à vendre': { bg:'#4a7c59', label:'À vendre' },
+        'vendu':    { bg:'#6b7280', label:'Vendu'    },
+        'loué':     { bg:'#6b7280', label:'Loué'     }
+      };
+      const sb = statutBadgeMap[(bien.statut||'').toLowerCase()] || { bg:'#6b7280', label: bien.statut||'—' };
+      const statutBadge = `<span class="absolute top-3 right-3 text-white text-xs font-semibold px-2.5 py-1 rounded-full" style="background:${sb.bg};">${sb.label}</span>`;
+
+      const typeBadge = `<span class="absolute top-3 left-3 ${typeBadgeClass(bien.type)} text-xs font-semibold px-2.5 py-1 rounded-full">${typeLabel(bien.type)}</span>`;
+
+      const imgHtml = bien.image
+        ? `<img src="${esc(bien.image)}" alt="${esc(bien.titre)}" class="w-full h-full object-cover">`
+        : `<div class="img-placeholder w-full h-full flex items-center justify-center" style="background:linear-gradient(135deg,#B08D5722,#1C1C1C22);">
+             <svg width="48" height="48" fill="none" stroke="#B08D57" stroke-width="1.5" viewBox="0 0 24 24" opacity="0.6"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>
+           </div>`;
+
+      return `
+        <article class="card-bien bg-white rounded-2xl border border-cream-3 overflow-hidden fade-in cursor-pointer" onclick="window.location='/bien.html?id=${bien.id}'">
+          <div class="card-img relative h-52 overflow-hidden">
+            ${imgHtml}
+            ${statutBadge}
+            ${typeBadge}
+          </div>
+          <div class="p-5">
+            <h3 class="font-heading text-base font-semibold text-ink mb-1" style="display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;">${esc(bien.titre)}</h3>
+            <div class="flex items-center gap-1.5 text-ink-4 text-sm mb-3">
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span>${esc(bien.localisation)}</span>
+            </div>
+            <div class="flex items-end justify-between">
+              <div>
+                <p class="text-gold font-heading font-bold text-lg">${formatPrix(bien.prix, bien.statut)}</p>
+                ${bien.superficie ? `<p class="text-ink-4 text-xs mt-0.5">${bien.superficie} m²</p>` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="px-5 pb-5">
+            <a href="/bien.html?id=${bien.id}" class="block w-full text-center bg-gold hover:bg-gold-hover text-white text-sm font-semibold py-2.5 rounded-xl transition-colors no-underline" onclick="event.stopPropagation()">
+              Voir le bien
+            </a>
+          </div>
+        </article>`;
+    }
+
+    // ======== RENDER ========
+    function renderBiens(biens) {
+      const grid = document.getElementById('biens-grid');
+      const emptyState = document.getElementById('empty-state');
+      if (!biens.length) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+      if (currentView === 'liste') grid.className = 'vue-liste flex flex-col gap-4';
+      else grid.className = 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6';
+      grid.innerHTML = biens.map(buildCard).join('');
+      observeFadeIns();
+    }
+
+    // ======== PAGINATION ========
+    function renderPagination() {
+      const pag = document.getElementById('pagination');
+      if (totalPages <= 1) { pag.innerHTML = ''; return; }
+
+      let html = '';
+      html += `<button onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''} class="px-3 py-2 rounded-lg text-sm font-medium border ${currentPage===1?'border-cream-3 text-ink-4 cursor-not-allowed':'border-cream-3 text-ink-3 hover:border-gold hover:text-gold'} transition-colors">←</button>`;
+
+      for (let i = 1; i <= totalPages; i++) {
+        if (i === currentPage) {
+          html += `<button class="px-3.5 py-2 rounded-lg text-sm font-semibold bg-gold text-white">${i}</button>`;
+        } else if (i === 1 || i === totalPages || (i >= currentPage-1 && i <= currentPage+1)) {
+          html += `<button onclick="goPage(${i})" class="px-3.5 py-2 rounded-lg text-sm font-medium border border-cream-3 text-ink-3 hover:border-gold hover:text-gold transition-colors">${i}</button>`;
+        } else if (i === currentPage-2 || i === currentPage+2) {
+          html += `<span class="px-2 text-ink-4">…</span>`;
+        }
+      }
+
+      html += `<button onclick="goPage(${currentPage+1})" ${currentPage===totalPages?'disabled':''} class="px-3 py-2 rounded-lg text-sm font-medium border ${currentPage===totalPages?'border-cream-3 text-ink-4 cursor-not-allowed':'border-cream-3 text-ink-3 hover:border-gold hover:text-gold'} transition-colors">→</button>`;
+      pag.innerHTML = html;
+    }
+
+    function goPage(p) {
+      if (p < 1 || p > totalPages) return;
+      fetchAndRender(p);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ======== COUNT ========
+    function updateCount(n) {
+      document.getElementById('results-count').textContent = `${n} bien${n>1?'s':''} trouvé${n>1?'s':''}`;
+      document.getElementById('header-count').textContent = `${n} bien${n>1?'s':''} trouvé${n>1?'s':''}`;
+      document.getElementById('mobile-count').textContent = `${n} bien${n>1?'s':''}`;
+    }
+
+    // ======== FADE IN OBSERVER ========
+    function observeFadeIns() {
+      const els = document.querySelectorAll('.fade-in');
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach((entry, i) => {
+          if (entry.isIntersecting) {
+            setTimeout(() => entry.target.classList.add('visible'), i * 80);
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+      els.forEach(el => obs.observe(el));
+    }
+
+    // ======== URL PARAMS ========
+    function readUrlParams() {
+      const p = new URLSearchParams(window.location.search);
+      const typeParam = p.get('type');
+      if (typeParam) {
+        const cb = document.querySelector(`[data-type][value="${typeParam}"]`);
+        if (cb) cb.checked = true;
+      }
+      const statutParam = p.get('statut');
+      if (statutParam) {
+        const radio = document.querySelector(`[name="statut"][value="${statutParam}"]`);
+        if (radio) radio.checked = true;
+      }
+      const budgetParam = p.get('budget');
+      if (budgetParam) {
+        const slider = document.getElementById('budget-slider');
+        if (slider) {
+          slider.value = budgetParam;
+          updateBudgetDisplay();
+        }
+      }
+    }
+
+    // ======== FETCH & RENDER ========
+    async function fetchAndRender(page) {
+      currentPage = page;
+
+      // Mettre à jour l'URL sans recharger la page
+      const url = new URL(window.location);
+      if (page > 1) url.searchParams.set('page', page);
+      else url.searchParams.delete('page');
+      history.replaceState(null, '', url.toString());
+
+      const grid = document.getElementById('biens-grid');
+      grid.innerHTML = '<div class="col-span-3 text-center py-20 text-ink-4">Chargement…</div>';
+      document.getElementById('empty-state').classList.add('hidden');
+      document.getElementById('pagination').innerHTML = '';
+
+      try {
+        const params = buildParams(page);
+        const res = await fetch('/api/biens?' + params.toString());
+        if (!res.ok) throw new Error();
+        const json = await res.json();
+        const biens = json.data || [];
+        totalPages = json.pages || 1;
+        updateCount(json.total || 0);
+        renderBiens(biens);
+        renderPagination();
+      } catch (err) {
+        console.error('[listing] Erreur API biens :', err);
+        document.getElementById('biens-grid').innerHTML =
+          '<div class="col-span-3 text-center py-20 text-red-500">Impossible de charger les biens. Vérifiez que le serveur est démarré.</div>';
+      }
+    }
+
+    // ======== INIT ========
+    initAuth();
+    restoreFilters();
+    readUrlParams();
+    const initialPage = parseInt(new URLSearchParams(window.location.search).get('page')) || 1;
+    fetchAndRender(initialPage);
+  </script>
+</body>
+</html>

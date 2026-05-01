@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Utilisateurs — Teranga Immo Admin</title>
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/admin/admin.css" />
+  <style>
+    /* ── Avatar initiales ── */
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--surface-elevated);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      flex-shrink: 0;
+      letter-spacing: 0.03em;
+    }
+
+    /* ── Cell avec avatar + nom ── */
+    .user-name-cell {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .user-name-cell strong {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* ── Badge rôle ── */
+    .badge--role-admin  { background: rgba(245, 158, 11, 0.18); color: #f59e0b; }
+    .badge--role-client { background: rgba(148, 163, 184, 0.15); color: #94a3b8; }
+
+    /* ── Filtres combinés ── */
+    .filters-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+    .filters-row .search-bar {
+      margin-bottom: 0;
+      flex: 1;
+      min-width: 220px;
+      max-width: 360px;
+    }
+    .filter-label {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* ── Bouton désactivé pendant requête ── */
+    .action-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="admin-layout">
+
+  <!-- ══════════════ SIDEBAR ══════════════ -->
+  <!-- NOTE : Le lien "Utilisateurs" ci-dessous manque dans les autres pages sidebar
+       (dashboard.html, biens.html, reservations.html, clients.html, messages.html, contacts.html, cms.html).
+       Il faudra l'ajouter manuellement dans chacune de ces pages. -->
+  <aside class="sidebar">
+    <a href="/admin/dashboard.html" class="sidebar-logo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+      Teranga <span>Admin</span>
+    </a>
+
+    <nav class="sidebar-nav">
+      <a href="/admin/dashboard.html">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+          <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+        </svg>
+        Dashboard
+      </a>
+      <a href="/admin/biens.html">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        Biens
+      </a>
+      <a href="/admin/reservations.html">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        Réservations
+      </a>
+      <a href="/admin/clients.html">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        Clients
+      </a>
+      <!-- Lien Utilisateurs — à ajouter dans toutes les autres sidebars -->
+      <a href="/admin/users.html">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+        </svg>
+        Utilisateurs
+      </a>
+      <a href="/admin/messages.html">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Messages
+      </a>
+      <a href="/admin/contacts.html">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        Formulaire contact
+      </a>
+      <a href="/admin/cms.html">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+        </svg>
+        CMS
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="btn btn-secondary" style="width:100%;" id="btn-logout">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        Déconnexion
+      </button>
+    </div>
+  </aside>
+
+  <!-- ══════════════ MAIN ══════════════ -->
+  <main class="admin-main">
+
+    <!-- Top bar -->
+    <div class="admin-topbar">
+      <h1>Gestion des utilisateurs</h1>
+      <div class="admin-topbar-right">
+        <span class="admin-user-info">Bonjour, <strong id="admin-name">—</strong></span>
+      </div>
+    </div>
+
+    <!-- Filtres : recherche + rôle + statut -->
+    <div class="filters-row">
+      <div class="search-bar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" id="search-input" placeholder="Rechercher par nom ou email…" />
+      </div>
+
+      <span class="filter-label">Rôle :</span>
+      <div class="filter-chips" id="filter-role" role="group" aria-label="Filtrer par rôle">
+        <button class="chip active" data-value="" aria-pressed="true">Tous</button>
+        <button class="chip" data-value="admin" aria-pressed="false">Admin</button>
+        <button class="chip" data-value="client" aria-pressed="false">Client</button>
+      </div>
+
+      <span class="filter-label">Statut :</span>
+      <div class="filter-chips" id="filter-statut" role="group" aria-label="Filtrer par statut">
+        <button class="chip active" data-value="" aria-pressed="true">Tous</button>
+        <button class="chip" data-value="1" aria-pressed="false">Actif</button>
+        <button class="chip" data-value="0" aria-pressed="false">Inactif</button>
+      </div>
+    </div>
+
+    <!-- Tableau -->
+    <div class="table-container" id="users-table-container">
+      <div class="table-header">
+        <span class="table-title" id="table-count">Chargement…</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Utilisateur</th>
+            <th>Email</th>
+            <th>Rôle</th>
+            <th>Statut</th>
+            <th>Inscription</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-users">
+          <tr><td colspan="6" class="table-empty">Chargement…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+</div>
+
+<!-- ══════════════ JS ══════════════ -->
+<script src="/js/utils.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/auth.js"></script>
+<script>
+  // ── Lien actif sidebar ──
+  (function setActiveNav() {
+    const path = window.location.pathname;
+    document.querySelectorAll('.sidebar-nav a').forEach(function(a) {
+      if (a.getAttribute('href') === path || path.includes('users')) {
+        if (a.getAttribute('href').includes('users')) a.classList.add('active');
+      }
+    });
+  })();
+
+  // ── Pagination ──
+  const PAGE_SIZE = 15;
+  let currentPage = 1;
+
+  function paginate(list) {
+    const total = list.length;
+    const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    currentPage = Math.min(currentPage, pages);
+    const start = (currentPage - 1) * PAGE_SIZE;
+    return { slice: list.slice(start, start + PAGE_SIZE), total: total, pages: pages };
+  }
+
+  function renderPagination(total, pages) {
+    const containerId = 'users-pagination';
+    let el = document.getElementById(containerId);
+    if (!el) {
+      el = document.createElement('div');
+      el.id = containerId;
+      el.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:0.75rem 1rem;border-top:1px solid var(--border-color);font-size:0.85rem;';
+      document.getElementById('users-table-container').appendChild(el);
+    }
+    if (pages <= 1) { el.innerHTML = ''; return; }
+    const info = '<span style="color:var(--text-secondary);">Page ' + currentPage + ' / ' + pages + ' — ' + total + ' utilisateur' + (total > 1 ? 's' : '') + '</span>';
+    const prev = '<button onclick="goPage(' + (currentPage - 1) + ')" ' + (currentPage === 1 ? 'disabled' : '') + ' class="btn btn-secondary" style="padding:0.3rem 0.8rem;">←</button>';
+    const next = '<button onclick="goPage(' + (currentPage + 1) + ')" ' + (currentPage === pages ? 'disabled' : '') + ' class="btn btn-secondary" style="padding:0.3rem 0.8rem;">→</button>';
+    el.innerHTML = info + '<div style="display:flex;gap:0.5rem;">' + prev + next + '</div>';
+  }
+
+  function goPage(p) {
+    currentPage = p;
+    applyFilters();
+  }
+
+  // ── État global ──
+  let allUsers      = [];
+  let filterRole    = '';
+  let filterStatut  = '';
+
+  // ── Init ──
+  document.addEventListener('DOMContentLoaded', async function () {
+
+    // Vérification admin obligatoire
+    Auth.requireAuth('admin');
+
+    // Affichage du prénom admin
+    const user = Auth.getUser();
+    if (user && user.prenom) {
+      document.getElementById('admin-name').textContent = user.prenom;
+    }
+
+    // Déconnexion
+    document.getElementById('btn-logout').addEventListener('click', function () {
+      Auth.logout();
+    });
+
+    // Recherche
+    document.getElementById('search-input').addEventListener('input', function () {
+      currentPage = 1;
+      applyFilters();
+    });
+
+    // Filtres rôle
+    document.getElementById('filter-role').addEventListener('click', function (e) {
+      const chip = e.target.closest('.chip');
+      if (!chip) return;
+      document.querySelectorAll('#filter-role .chip').forEach(function(c) { c.classList.remove('active'); c.setAttribute('aria-pressed', 'false'); });
+      chip.classList.add('active');
+      chip.setAttribute('aria-pressed', 'true');
+      filterRole = chip.dataset.value;
+      currentPage = 1;
+      applyFilters();
+    });
+
+    // Filtres statut
+    document.getElementById('filter-statut').addEventListener('click', function (e) {
+      const chip = e.target.closest('.chip');
+      if (!chip) return;
+      document.querySelectorAll('#filter-statut .chip').forEach(function(c) { c.classList.remove('active'); c.setAttribute('aria-pressed', 'false'); });
+      chip.classList.add('active');
+      chip.setAttribute('aria-pressed', 'true');
+      filterStatut = chip.dataset.value;
+      currentPage = 1;
+      applyFilters();
+    });
+
+    await loadUsers();
+  });
+
+  // ── Chargement des utilisateurs ──
+  async function loadUsers() {
+    try {
+      const res = await Api.get('/api/users');
+      allUsers  = res.data || [];
+      applyFilters();
+    } catch (err) {
+      console.error('[users]', err);
+      Utils.showToast('Erreur lors du chargement des utilisateurs', 'error');
+      document.getElementById('tbody-users').innerHTML =
+        '<tr><td colspan="6" class="table-empty">Impossible de charger les utilisateurs.</td></tr>';
+    }
+  }
+
+  // ── Filtre + rendu ──
+  function applyFilters() {
+    const q = (document.getElementById('search-input').value || '').toLowerCase().trim();
+
+    const filtered = allUsers.filter(function(u) {
+      // Filtre recherche (nom complet ou email)
+      const fullName = ((u.prenom || '') + ' ' + (u.nom || '')).toLowerCase();
+      const email    = (u.email || '').toLowerCase();
+      const matchSearch = !q || fullName.includes(q) || email.includes(q);
+
+      // Filtre rôle
+      const matchRole = !filterRole || u.role === filterRole;
+
+      // Filtre statut : compare la valeur string '0'/'1' avec Number(u.actif)
+      let matchStatut = true;
+      if (filterStatut !== '') {
+        matchStatut = String(u.actif) === filterStatut || Number(u.actif) === Number(filterStatut);
+      }
+
+      return matchSearch && matchRole && matchStatut;
+    });
+
+    const { slice, total, pages } = paginate(filtered);
+
+    document.getElementById('table-count').textContent =
+      total + ' utilisateur' + (total > 1 ? 's' : '');
+
+    renderTable(slice);
+    renderPagination(total, pages);
+  }
+
+  // ── Rendu tableau ──
+  function renderTable(list) {
+    const tbody = document.getElementById('tbody-users');
+
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="table-empty">Aucun utilisateur trouvé.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map(function(u) {
+      // Initiales avatar
+      const prenom  = u.prenom || '';
+      const nom     = u.nom    || '';
+      const initials = (prenom.charAt(0) + nom.charAt(0)).toUpperCase() || '?';
+      const fullName = escHtml((prenom + ' ' + nom).trim() || '—');
+
+      // Badge rôle
+      const role       = u.role || 'client';
+      const roleCls    = role === 'admin' ? 'badge--role-admin' : 'badge--role-client';
+      const roleLabel  = role === 'admin' ? 'Admin' : 'Client';
+
+      // Badge statut
+      const isActif    = Number(u.actif) === 1;
+      const statutCls  = isActif ? 'badge--actif' : 'badge--inactif';
+      const statutLabel = isActif ? 'Actif' : 'Inactif';
+
+      // Date inscription
+      const dateInscription = Utils.formatDate
+        ? Utils.formatDate(u.date_inscription)
+        : (u.date_inscription ? u.date_inscription.slice(0, 10) : '—');
+
+      // Bouton activer/désactiver
+      const toggleLabel   = isActif ? 'Désactiver' : 'Activer';
+      const toggleCls     = isActif ? 'action-btn action-btn-delete' : 'action-btn action-btn-success';
+
+      // Bouton changer rôle
+      const roleToggleLabel = role === 'admin' ? 'Passer Client' : 'Passer Admin';
+
+      return '<tr>' +
+        '<td>' +
+          '<div class="user-name-cell">' +
+            '<div class="user-avatar">' + escHtml(initials) + '</div>' +
+            '<strong>' + fullName + '</strong>' +
+          '</div>' +
+        '</td>' +
+        '<td style="color:var(--text-secondary);">' + escHtml(u.email || '—') + '</td>' +
+        '<td><span class="badge ' + roleCls + '">' + roleLabel + '</span></td>' +
+        '<td><span class="badge ' + statutCls + '">' + statutLabel + '</span></td>' +
+        '<td style="white-space:nowrap;color:var(--text-secondary);">' + dateInscription + '</td>' +
+        '<td>' +
+          '<div class="actions-cell">' +
+            '<button class="' + toggleCls + '" data-id="' + u.id + '" data-action="toggle-actif" ' +
+              'data-actif="' + u.actif + '" data-nom="' + escHtml(nom) + '" data-prenom="' + escHtml(prenom) + '" ' +
+              'data-telephone="' + escHtml(u.telephone || '') + '" data-role="' + escHtml(role) + '">' +
+              toggleLabel +
+            '</button>' +
+            '<button class="action-btn action-btn-edit" data-id="' + u.id + '" data-action="toggle-role" ' +
+              'data-actif="' + u.actif + '" data-nom="' + escHtml(nom) + '" data-prenom="' + escHtml(prenom) + '" ' +
+              'data-telephone="' + escHtml(u.telephone || '') + '" data-role="' + escHtml(role) + '">' +
+              roleToggleLabel +
+            '</button>' +
+          '</div>' +
+        '</td>' +
+        '</tr>';
+    }).join('');
+
+    // Délégation d'événements sur le tbody
+    tbody.onclick = null;
+    tbody.addEventListener('click', handleTableAction);
+  }
+
+  // ── Gestion des clics sur boutons d'action ──
+  function handleTableAction(e) {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn || btn.disabled) return;
+
+    const action    = btn.dataset.action;
+    const id        = btn.dataset.id;
+    const actif     = Number(btn.dataset.actif);
+    const nom       = btn.dataset.nom;
+    const prenom    = btn.dataset.prenom;
+    const telephone = btn.dataset.telephone || null;
+    const role      = btn.dataset.role;
+
+    if (action === 'toggle-actif') {
+      const newActif = actif === 1 ? 0 : 1;
+      updateUser(btn, id, { nom: nom, prenom: prenom, telephone: telephone, actif: newActif, role: role });
+    } else if (action === 'toggle-role') {
+      const newRole = role === 'admin' ? 'client' : 'admin';
+      updateUser(btn, id, { nom: nom, prenom: prenom, telephone: telephone, actif: actif, role: newRole });
+    }
+  }
+
+  // ── Mise à jour d'un utilisateur via PUT /api/users/:id ──
+  async function updateUser(btn, id, payload) {
+    // Désactiver tous les boutons de la même ligne pendant la requête
+    const row  = btn.closest('tr');
+    const btns = row ? row.querySelectorAll('button') : [btn];
+    btns.forEach(function(b) { b.disabled = true; });
+    const originalText = btn.textContent;
+    btn.textContent = '…';
+
+    try {
+      await Api.put('/api/users/' + id, payload);
+      Utils.showToast('Utilisateur mis à jour', 'success');
+      // Recharger la liste complète pour garder la cohérence
+      await loadUsers();
+    } catch (err) {
+      console.error('[updateUser]', err);
+      Utils.showToast(err.message || 'Erreur lors de la mise à jour', 'error');
+      // Réactiver les boutons en cas d'erreur
+      btns.forEach(function(b) { b.disabled = false; });
+      btn.textContent = originalText;
+    }
+  }
+
+  // ── Échappement HTML ──
+  function escHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+</script>
+<script src="/js/admin-ui.js"></script>
+</body>
+</html>

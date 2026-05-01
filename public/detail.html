@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Détail du bien — Teranga Immo</title>
+
+  <!-- Tailwind CSS CDN v3 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/frontend.css">
+  <script src="/js/settings-loader.js" defer></script>
+
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        colors: {
+          gold:  { DEFAULT:'#B08D57', light:'#F0E6D3', hover:'#9A7A45', dark:'#7A5E2E' },
+          ink:   { DEFAULT:'#0F0F0F', 2:'#252525',    3:'#5A5A5A',    4:'#A0A0A0'  },
+          cream: { DEFAULT:'#F8F4EF', 2:'#EDE7DC',    3:'#DDD5C8'                  }
+        },
+        fontFamily: { heading:['"Cormorant Garamond"','serif'], body:['"Jost"','Inter','sans-serif'] }
+      }}
+    }
+  </script>
+
+  <style>
+    body { font-family: 'Jost', sans-serif; background-color: #F8F4EF; color: #0F0F0F; }
+    /* Galerie */
+    .gallery-img { transition: opacity 0.4s ease; }
+    .thumb-active { border-color: #B08D57 !important; opacity: 1 !important; }
+    /* Mini-carte */
+    .map-grid {
+      background-color: #EDE7DC;
+      background-image: linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    /* Toast */
+    #toast { transition: all 0.4s ease; }
+    /* Fade-in */
+    .fade-in { opacity: 0; transform: translateY(16px); transition: opacity 0.5s ease, transform 0.5s ease; }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+    /* Similar cards */
+    .similar-card { transition: all 0.35s ease; border-radius: 4px !important; }
+    .similar-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,0.09); border-color: #B08D57 !important; }
+    /* Rounded override */
+    .rounded-2xl { border-radius: 4px !important; }
+    .rounded-xl  { border-radius: 3px !important; }
+    /* Navbar */
+    #navbar { border-bottom: 1px solid #DDD5C8; box-shadow: none; background: #FFFFFF; }
+    /* Prix luxury sérif */
+    .prix-detail { font-family: 'Cormorant Garamond', serif; font-weight: 600; letter-spacing: -0.01em; }
+    /* Share bar */
+    .share-bar { display:flex; align-items:center; flex-wrap:wrap; gap:7px; }
+    .btn-share-detail { display:inline-flex; align-items:center; gap:5px; border:1.5px solid #DDD5C8; border-radius:999px; padding:0.45rem 1rem; font-size:0.8rem; font-weight:500; cursor:pointer; background:#fff; color:#5A5A5A; transition:border-color 0.2s, color 0.2s; text-decoration:none; font-family:'Jost',sans-serif; }
+    .btn-share-detail:hover { border-color:#B08D57; color:#B08D57; }
+    .btn-share-detail.whatsapp:hover { border-color:#25D366; color:#25D366; }
+  </style>
+</head>
+<body class="bg-cream font-body text-ink">
+
+  <!-- ============================= NAVBAR ============================= -->
+  <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 bg-white shadow-sm" style="height:70px;">
+    <div class="max-w-7xl mx-auto px-4 h-full flex items-center justify-between">
+
+      <!-- Logo -->
+      <a href="/index.html" class="flex items-center gap-2 text-ink no-underline">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#B08D57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/>
+          <path d="M9 21V12h6v9"/>
+        </svg>
+        <span class="font-heading text-xl text-ink">Teranga <strong class="text-gold">Immo</strong></span>
+      </a>
+
+      <!-- Liens desktop -->
+      <ul class="hidden md:flex items-center gap-6 list-none m-0 p-0">
+        <li><a href="/index.html" class="text-ink-3 hover:text-ink text-sm font-medium transition-colors no-underline">Accueil</a></li>
+        <li><a href="/listing.html" class="text-ink-3 hover:text-ink text-sm font-medium transition-colors no-underline">Nos biens</a></li>
+        <li><a href="/apropos.html" class="text-ink-3 hover:text-ink text-sm font-medium transition-colors no-underline">À propos</a></li>
+        <li><a href="/contact.html" class="text-ink-3 hover:text-ink text-sm font-medium transition-colors no-underline">Contact</a></li>
+      </ul>
+
+      <!-- Auth zone -->
+      <div class="hidden md:flex items-center gap-3" id="nav-auth-zone">
+        <a href="/login.html" class="text-ink-3 hover:text-ink text-sm font-medium transition-colors no-underline" id="nav-login">Connexion</a>
+        <a href="/register.html" class="bg-gold hover:bg-gold-hover text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors no-underline" id="nav-register">S'inscrire</a>
+      </div>
+      <div class="hidden items-center gap-3" id="nav-user-zone">
+        <span class="text-sm font-medium text-ink-3" id="nav-username"></span>
+        <a href="/client/dashboard.html" class="text-ink-3 hover:text-ink text-sm font-medium no-underline">Mon espace</a>
+        <button onclick="logoutUser()" class="text-sm text-ink-4 hover:text-ink transition-colors bg-transparent border-none cursor-pointer">Déconnexion</button>
+      </div>
+
+      <!-- Hamburger -->
+      <button class="md:hidden flex flex-col gap-1.5 p-2" onclick="toggleMobileMenu()">
+        <span class="block w-6 h-0.5 bg-ink"></span>
+        <span class="block w-6 h-0.5 bg-ink"></span>
+        <span class="block w-6 h-0.5 bg-ink"></span>
+      </button>
+    </div>
+
+    <!-- Menu mobile -->
+    <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-cream-3 px-4 py-4 space-y-3">
+      <a href="/index.html" class="block text-ink-3 hover:text-ink text-sm font-medium py-1 no-underline">Accueil</a>
+      <a href="/listing.html" class="block text-ink-3 hover:text-ink text-sm font-medium py-1 no-underline">Nos biens</a>
+      <a href="/apropos.html" class="block text-ink-3 hover:text-ink text-sm font-medium py-1 no-underline">À propos</a>
+      <a href="/contact.html" class="block text-ink-3 hover:text-ink text-sm font-medium py-1 no-underline">Contact</a>
+      <div class="pt-2 border-t border-cream-3 flex gap-3">
+        <a href="/login.html" class="text-ink-3 text-sm font-medium no-underline">Connexion</a>
+        <a href="/register.html" class="bg-gold text-white text-sm font-semibold px-3 py-1.5 rounded-lg no-underline">S'inscrire</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ============================= TOAST ============================= -->
+  <div id="toast" class="fixed top-24 right-4 z-[100] bg-green-500 text-white px-5 py-3 rounded-xl shadow-lg flex items-center gap-3 opacity-0 pointer-events-none -translate-y-2">
+    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    <span id="toast-msg">Message envoyé !</span>
+  </div>
+
+  <!-- ============================= MAIN ============================= -->
+  <main class="pt-[70px]">
+
+    <!-- Fil d'ariane -->
+    <div class="bg-white border-b border-cream-3">
+      <div class="max-w-7xl mx-auto px-4 py-3 text-sm text-ink-4">
+        <a href="/index.html" class="hover:text-gold transition-colors no-underline">Accueil</a>
+        <span class="mx-2">›</span>
+        <a href="/listing.html" class="hover:text-gold transition-colors no-underline">Nos biens</a>
+        <span class="mx-2">›</span>
+        <span id="breadcrumb-titre" class="text-ink-3">Chargement…</span>
+      </div>
+    </div>
+
+    <!-- Skeleton loader -->
+    <div id="skeleton" class="max-w-7xl mx-auto px-4 py-10 animate-pulse">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div class="lg:col-span-7 space-y-4">
+          <div class="h-96 bg-cream-3 rounded-2xl"></div>
+          <div class="h-8 bg-cream-3 rounded w-2/3"></div>
+          <div class="h-4 bg-cream-3 rounded w-1/3"></div>
+        </div>
+        <div class="lg:col-span-5">
+          <div class="h-80 bg-cream-3 rounded-2xl"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contenu principal (caché jusqu'au chargement) -->
+    <div id="detail-content" class="hidden max-w-7xl mx-auto px-4 py-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+        <!-- ===== COLONNE PRINCIPALE (7/12) ===== -->
+        <div class="lg:col-span-7 space-y-8">
+
+          <!-- --- GALERIE --- -->
+          <section class="fade-in">
+            <div class="relative rounded-2xl overflow-hidden" style="aspect-ratio:16/9; background:linear-gradient(135deg,#B08D5722,#1C1C1C22);">
+              <!-- Image principale -->
+              <div id="gallery-main" class="w-full h-full flex items-center justify-center">
+                <svg width="80" height="80" fill="none" stroke="#B08D57" stroke-width="1" viewBox="0 0 24 24" opacity="0.4"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>
+              </div>
+
+              <!-- Bouton prev -->
+              <button onclick="galleryPrev()" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-black/50 hover:bg-black/70 rounded-full flex items-center justify-center text-white transition-colors">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+              </button>
+              <!-- Bouton next -->
+              <button onclick="galleryNext()" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-black/50 hover:bg-black/70 rounded-full flex items-center justify-center text-white transition-colors">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+              </button>
+
+              <!-- Badges overlay -->
+              <div class="absolute top-4 left-4 flex gap-2" id="gallery-badges"></div>
+            </div>
+
+            <!-- Vignettes -->
+            <div class="flex gap-3 mt-3" id="gallery-thumbs"></div>
+          </section>
+
+          <!-- --- INFOS PRINCIPALES --- -->
+          <section class="fade-in">
+            <h1 id="detail-titre" class="font-heading text-ink mb-3" style="font-size:2rem; line-height:1.2;"></h1>
+            <div class="flex items-center gap-2 text-ink-3 mb-4">
+              <svg width="16" height="16" fill="none" stroke="#B08D57" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span id="detail-localisation" class="text-sm"></span>
+            </div>
+            <p id="detail-prix" class="font-heading text-gold font-bold mb-6" style="font-size:2.5rem;"></p>
+
+            <!-- Grille 4 infos -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div class="bg-cream-2 rounded-xl p-4 text-center">
+                <p class="text-ink-4 text-xs uppercase tracking-wide mb-1">Surface</p>
+                <p class="font-semibold text-ink" id="info-superficie">—</p>
+              </div>
+              <div class="bg-cream-2 rounded-xl p-4 text-center">
+                <p class="text-ink-4 text-xs uppercase tracking-wide mb-1">Type</p>
+                <p class="font-semibold text-ink capitalize" id="info-type">—</p>
+              </div>
+              <div class="bg-cream-2 rounded-xl p-4 text-center">
+                <p class="text-ink-4 text-xs uppercase tracking-wide mb-1">Statut</p>
+                <p class="font-semibold text-ink capitalize" id="info-statut">—</p>
+              </div>
+              <div class="bg-cream-2 rounded-xl p-4 text-center">
+                <p class="text-ink-4 text-xs uppercase tracking-wide mb-1">Ajouté le</p>
+                <p class="font-semibold text-ink" id="info-date">—</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- --- DESCRIPTION --- -->
+          <section class="fade-in">
+            <h2 class="font-heading text-xl text-ink pb-3 mb-4" style="border-bottom:1px solid #E8E6DE;">Description</h2>
+            <p id="detail-description" class="text-ink-3 leading-relaxed text-sm"></p>
+          </section>
+
+          <!-- --- COMPOSITION (pièces) --- -->
+          <section class="fade-in" id="section-pieces" style="display:none;">
+            <h2 class="font-heading text-xl text-ink pb-3 mb-4" style="border-bottom:1px solid #E8E6DE;">Composition du bien</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3" id="detail-pieces"></div>
+          </section>
+
+          <!-- --- LOCALISATION / CARTE --- -->
+          <section class="fade-in">
+            <h2 class="font-heading text-xl text-ink pb-3 mb-4" style="border-bottom:1px solid #E8E6DE;">Localisation</h2>
+            <div class="relative h-64 rounded-2xl overflow-hidden map-grid">
+              <!-- Routes simulées -->
+              <div class="absolute inset-0" style="
+                background-image:
+                  linear-gradient(rgba(255,255,255,0.7) 2px, transparent 2px),
+                  linear-gradient(90deg, rgba(255,255,255,0.7) 2px, transparent 2px),
+                  linear-gradient(rgba(255,255,255,0.3) 1px, transparent 1px),
+                  linear-gradient(90deg, rgba(255,255,255,0.3) 1px, transparent 1px);
+                background-size: 120px 120px, 120px 120px, 40px 40px, 40px 40px;
+                background-color: #d1e8d3;">
+              </div>
+              <!-- Pin centré -->
+              <div class="absolute inset-0 flex items-center justify-center">
+                <div class="relative">
+                  <div class="w-8 h-8 bg-gold rounded-full flex items-center justify-center shadow-lg animate-bounce">
+                    <svg width="16" height="16" fill="white" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/></svg>
+                  </div>
+                  <div class="absolute top-full left-1/2 -translate-x-1/2 w-0 h-0" style="border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid #B08D57;"></div>
+                </div>
+              </div>
+              <!-- Label -->
+              <div class="absolute bottom-3 left-1/2 -translate-x-1/2 bg-white/95 rounded-lg px-3 py-1.5 shadow text-xs font-medium text-ink-3" id="map-label">Dakar, Sénégal</div>
+            </div>
+            <p class="text-ink-4 text-sm mt-3 flex items-center gap-2">
+              <svg width="14" height="14" fill="none" stroke="#B08D57" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span id="map-address">—</span>
+            </p>
+          </section>
+
+          <!-- --- BIENS SIMILAIRES --- -->
+          <section class="fade-in">
+            <h2 class="font-heading text-xl text-ink pb-3 mb-5" style="border-bottom:1px solid #E8E6DE;">Biens similaires</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" id="similar-grid">
+              <!-- injecté par JS -->
+            </div>
+          </section>
+        </div>
+
+        <!-- ===== SIDEBAR STICKY (5/12) ===== -->
+        <div class="lg:col-span-5">
+          <div class="sticky top-24 space-y-5">
+
+            <!-- Card Prix + CTA -->
+            <div class="bg-white rounded-2xl border border-cream-3 shadow p-6 fade-in">
+              <p id="sidebar-prix" class="font-heading text-gold font-bold mb-2" style="font-size:2rem;"></p>
+              <span id="sidebar-statut-badge" class="inline-block text-xs font-semibold px-3 py-1 rounded-full mb-5"></span>
+
+              <!-- Boutons CTA (affichés selon statut du bien) -->
+              <div id="cta-buttons" class="space-y-2 mb-3">
+                <button id="btn-visite" onclick="handleReserver('visite')"
+                        class="w-full border border-gold text-gold hover:bg-gold hover:text-white font-semibold py-3.5 rounded-xl transition-colors text-sm">
+                  Planifier une visite
+                </button>
+                <button id="btn-achat" onclick="handleReserver('achat')"
+                        class="w-full bg-gold hover:bg-gold-hover text-white font-semibold py-3.5 rounded-xl transition-colors text-sm">
+                  Faire une offre d'achat
+                </button>
+                <button id="btn-location" onclick="handleReserver('location')"
+                        class="w-full bg-gold hover:bg-gold-hover text-white font-semibold py-3.5 rounded-xl transition-colors text-sm">
+                  Demander une location
+                </button>
+              </div>
+
+              <!-- Boutons de partage -->
+              <div class="share-bar" id="share-bar-detail">
+                <!-- WhatsApp -->
+                <a id="btn-whatsapp" href="#" target="_blank" rel="noopener" class="btn-share-detail whatsapp">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.124.55 4.12 1.516 5.857L0 24l6.335-1.493A11.956 11.956 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.887 0-3.655-.506-5.18-1.389l-.371-.22-3.762.887.936-3.65-.242-.385A9.959 9.959 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+                  WhatsApp
+                </a>
+                <!-- Facebook -->
+                <a id="btn-facebook" href="#" target="_blank" rel="noopener" class="btn-share-detail" onclick="window.open(this.href,'_blank','width=600,height=400');return false;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073C24 5.404 18.627 0 12 0S0 5.404 0 12.073C0 18.1 4.388 23.097 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.97h-1.513c-1.491 0-1.956.93-1.956 1.883v2.259h3.328l-.532 3.49h-2.796V24C19.612 23.097 24 18.1 24 12.073z"/></svg>
+                  Facebook
+                </a>
+                <!-- Copier le lien -->
+                <button class="btn-share-detail" onclick="copyDetailLink(this)">
+                  <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  Copier le lien
+                </button>
+              </div>
+
+              <!-- Séparateur -->
+              <div class="border-t border-cream-3 my-5"></div>
+
+              <!-- Infos agence -->
+              <div class="flex items-start gap-3">
+                <div class="w-12 h-12 bg-gold-light rounded-full flex items-center justify-center flex-shrink-0">
+                  <svg width="22" height="22" fill="none" stroke="#B08D57" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>
+                </div>
+                <div>
+                  <p class="font-semibold text-ink text-sm">Teranga Immo</p>
+                  <p class="text-ink-4 text-xs mt-0.5">+221 77 000 00 00</p>
+                  <p class="text-ink-4 text-xs">contact@terangaimmo.sn</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Formulaire contact (utilisateur non connecté) -->
+            <div id="form-contact" class="bg-white rounded-2xl border border-cream-3 shadow p-6 fade-in">
+              <h3 class="font-heading text-xl text-ink mb-5">Nous contacter</h3>
+              <form onsubmit="submitContact(event)" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-medium text-ink-3 mb-1.5">Nom complet</label>
+                  <input type="text" id="contact-nom" placeholder="Votre nom" required class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink focus:outline-none focus:border-gold transition-colors">
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-ink-3 mb-1.5">Email</label>
+                  <input type="email" id="contact-email" placeholder="votre@email.com" required class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink focus:outline-none focus:border-gold transition-colors">
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-ink-3 mb-1.5">Téléphone</label>
+                  <input type="tel" id="contact-tel" placeholder="+221 77 000 00 00" class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink focus:outline-none focus:border-gold transition-colors">
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-ink-3 mb-1.5">Message</label>
+                  <textarea id="contact-message" rows="4" placeholder="Je suis intéressé(e) par ce bien…" required class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink focus:outline-none focus:border-gold transition-colors resize-none"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-gold hover:bg-gold-hover text-white font-semibold py-3.5 rounded-xl transition-colors text-sm">
+                  Envoyer ma demande
+                </button>
+                <p class="text-center text-ink-4 text-xs">Votre message sera transmis à notre équipe sous 24h.</p>
+              </form>
+            </div>
+
+            <!-- Formulaire réservation (utilisateur connecté) -->
+            <!-- Formulaire : Planifier une visite -->
+            <div id="form-visite" class="hidden bg-white rounded-2xl border border-cream-3 shadow p-6">
+              <div class="flex items-center justify-between mb-5">
+                <h3 class="font-heading text-xl text-ink">Planifier une visite</h3>
+                <button onclick="closeResaForm()" class="text-ink-4 hover:text-ink text-lg leading-none">&times;</button>
+              </div>
+              <form onsubmit="submitReservation(event,'visite')" class="space-y-4">
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-medium text-ink-3 mb-1.5">Nom complet *</label>
+                    <input type="text" id="visite-nom" required placeholder="Jean Dupont"
+                           class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink focus:outline-none focus:border-gold transition-colors">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-ink-3 mb-1.5">Téléphone *</label>
+                    <input type="tel" id="visite-tel" required placeholder="+221 77 000 00 00"
+                           class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink focus:outline-none focus:border-gold transition-colors">
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-ink-3 mb-1.5">Email *</label>
+                  <input type="email" id="visite-email" required placeholder="votre@email.com"
+                         class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink focus:outline-none focus:border-gold transition-colors">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-medium text-ink-3 mb-1.5">Date souhaitée *</label>
+                    <input type="date" id="visite-date" required
+                           class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink focus:outline-none focus:border-gold transition-colors">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-ink-3 mb-1.5">Heure souhaitée *</label>
+                    <input type="time" id="visite-heure" required
+                           class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink focus:outline-none focus:border-gold transition-colors">
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-ink-3 mb-1.5">Message (optionnel)</label>
+                  <textarea id="visite-message" rows="3" placeholder="Précisez votre demande…"
+                            class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink focus:outline-none focus:border-gold transition-colors resize-none"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-gold hover:bg-gold-hover text-white font-semibold py-3.5 rounded-xl transition-colors text-sm">
+                  Confirmer la demande de visite
+                </button>
+              </form>
+            </div>
+
+            <!-- Formulaire : Offre d'achat -->
+            <div id="form-achat" class="hidden bg-white rounded-2xl border border-cream-3 shadow p-6">
+              <div class="flex items-center justify-between mb-5">
+                <h3 class="font-heading text-xl text-ink">Demande d'achat</h3>
+                <button onclick="closeResaForm()" class="text-ink-4 hover:text-ink text-lg leading-none">&times;</button>
+              </div>
+              <form onsubmit="submitReservation(event,'achat')" class="space-y-4">
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-medium text-ink-3 mb-1.5">Nom complet *</label>
+                    <input type="text" id="achat-nom" required placeholder="Jean Dupont"
+                           class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink focus:outline-none focus:border-gold transition-colors">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-ink-3 mb-1.5">Téléphone *</label>
+                    <input type="tel" id="achat-tel" required placeholder="+221 77 000 00 00"
+                           class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink focus:outline-none focus:border-gold transition-colors">
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-ink-3 mb-1.5">Email *</label>
+                  <input type="email" id="achat-email" required placeholder="votre@email.com"
+                         class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink focus:outline-none focus:border-gold transition-colors">
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-ink-3 mb-1.5">Mode de financement *</label>
+                  <select id="achat-financement" required
+                          class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink focus:outline-none focus:border-gold transition-colors bg-white">
+                    <option value="">Sélectionner…</option>
+                    <option value="comptant">Comptant</option>
+                    <option value="credit">Crédit bancaire</option>
+                    <option value="a-discuter">À discuter</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-ink-3 mb-1.5">Message / questions (optionnel)</label>
+                  <textarea id="achat-message" rows="3" placeholder="Précisez votre demande…"
+                            class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink focus:outline-none focus:border-gold transition-colors resize-none"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-gold hover:bg-gold-hover text-white font-semibold py-3.5 rounded-xl transition-colors text-sm">
+                  Envoyer la demande d'achat
+                </button>
+              </form>
+            </div>
+
+            <!-- Formulaire : Demande de location -->
+            <div id="form-location" class="hidden bg-white rounded-2xl border border-cream-3 shadow p-6">
+              <div class="flex items-center justify-between mb-5">
+                <h3 class="font-heading text-xl text-ink">Demande de location</h3>
+                <button onclick="closeResaForm()" class="text-ink-4 hover:text-ink text-lg leading-none">&times;</button>
+              </div>
+              <form onsubmit="submitReservation(event,'location')" class="space-y-4">
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-medium text-ink-3 mb-1.5">Nom complet *</label>
+                    <input type="text" id="location-nom" required placeholder="Jean Dupont"
+                           class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink focus:outline-none focus:border-gold transition-colors">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-ink-3 mb-1.5">Téléphone *</label>
+                    <input type="tel" id="location-tel" required placeholder="+221 77 000 00 00"
+                           class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink focus:outline-none focus:border-gold transition-colors">
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-ink-3 mb-1.5">Email *</label>
+                  <input type="email" id="location-email" required placeholder="votre@email.com"
+                         class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink focus:outline-none focus:border-gold transition-colors">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-medium text-ink-3 mb-1.5">Date d'entrée souhaitée *</label>
+                    <input type="date" id="location-date" required
+                           class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink focus:outline-none focus:border-gold transition-colors">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-ink-3 mb-1.5">Durée souhaitée *</label>
+                    <select id="location-duree" required
+                            class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink focus:outline-none focus:border-gold transition-colors bg-white">
+                      <option value="">Sélectionner…</option>
+                      <option value="6 mois">6 mois</option>
+                      <option value="1 an">1 an</option>
+                      <option value="2 ans">2 ans</option>
+                      <option value="a-discuter">À discuter</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-ink-3 mb-1.5">Message (optionnel)</label>
+                  <textarea id="location-message" rows="3" placeholder="Précisez votre demande…"
+                            class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink focus:outline-none focus:border-gold transition-colors resize-none"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-gold hover:bg-gold-hover text-white font-semibold py-3.5 rounded-xl transition-colors text-sm">
+                  Envoyer la demande de location
+                </button>
+              </form>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Message erreur -->
+    <div id="error-state" class="hidden max-w-2xl mx-auto px-4 py-24 text-center">
+      <svg width="72" height="72" fill="none" stroke="#B08D57" stroke-width="1" viewBox="0 0 24 24" class="mx-auto mb-6"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>
+      <h2 class="font-heading text-2xl text-ink mb-3">Bien introuvable</h2>
+      <p class="text-ink-4 text-sm mb-6">Ce bien n'existe pas ou a été supprimé.</p>
+      <a href="/listing.html" class="inline-block bg-gold hover:bg-gold-hover text-white font-semibold px-6 py-3 rounded-xl transition-colors no-underline">Voir tous les biens</a>
+    </div>
+  </main>
+
+  <!-- ============================= FOOTER ============================= -->
+  <footer class="mt-20" style="background:#1C1C1C;">
+    <div class="max-w-7xl mx-auto px-4 py-16">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+
+        <div>
+          <div class="flex items-center gap-2 mb-4">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B08D57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/>
+              <path d="M9 21V12h6v9"/>
+            </svg>
+            <span class="font-heading text-lg text-white">Teranga <strong class="text-gold">Immo</strong></span>
+          </div>
+          <p class="text-white/50 text-sm leading-relaxed">L'immobilier premium au Sénégal. Trouvez le bien idéal parmi notre sélection exclusive.</p>
+        </div>
+
+        <div>
+          <h4 class="text-white font-semibold text-sm uppercase tracking-wider mb-4">Navigation</h4>
+          <ul class="space-y-2 list-none p-0 m-0">
+            <li><a href="/index.html" class="text-white/50 hover:text-gold text-sm transition-colors no-underline">Accueil</a></li>
+            <li><a href="/listing.html" class="text-white/50 hover:text-gold text-sm transition-colors no-underline">Nos biens</a></li>
+            <li><a href="/apropos.html" class="text-white/50 hover:text-gold text-sm transition-colors no-underline">À propos</a></li>
+            <li><a href="/contact.html" class="text-white/50 hover:text-gold text-sm transition-colors no-underline">Contact</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-white font-semibold text-sm uppercase tracking-wider mb-4">Types de biens</h4>
+          <ul class="space-y-2 list-none p-0 m-0">
+            <li><a href="/listing.html?type=villa" class="text-white/50 hover:text-gold text-sm transition-colors no-underline">Villas</a></li>
+            <li><a href="/listing.html?type=appartement" class="text-white/50 hover:text-gold text-sm transition-colors no-underline">Appartements</a></li>
+            <li><a href="/listing.html?type=maison" class="text-white/50 hover:text-gold text-sm transition-colors no-underline">Maisons</a></li>
+            <li><a href="/listing.html?type=terrain" class="text-white/50 hover:text-gold text-sm transition-colors no-underline">Terrains</a></li>
+            <li><a href="/listing.html?type=bureau" class="text-white/50 hover:text-gold text-sm transition-colors no-underline">Bureaux</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-white font-semibold text-sm uppercase tracking-wider mb-4">Contact</h4>
+          <ul class="space-y-3 list-none p-0 m-0">
+            <li class="flex items-start gap-2.5 text-white/50 text-sm">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" class="mt-0.5 flex-shrink-0 text-gold"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Dakar, Sénégal
+            </li>
+            <li class="flex items-start gap-2.5 text-white/50 text-sm">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" class="mt-0.5 flex-shrink-0 text-gold"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1.22h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.77a16 16 0 0 0 6.29 6.29l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              +221 77 000 00 00
+            </li>
+            <li class="flex items-start gap-2.5 text-white/50 text-sm">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" class="mt-0.5 flex-shrink-0 text-gold"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              contact@terangaimmo.sn
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="border-t border-white/10 mt-12 pt-6 text-center text-white/30 text-xs">
+        &copy; 2026 Teranga Immo. Tous droits réservés.
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================= JAVASCRIPT ============================= -->
+  <script>
+    // ======== MOCK DATA ========
+    const mockDetail = {
+      id:1, titre:"Villa moderne aux Almadies", type:"villa", prix:85000000,
+      superficie:320, localisation:"Almadies, Dakar", statut:"à vendre",
+      description:"Magnifique villa contemporaine avec vue mer panoramique. 5 chambres, 3 salles de bain, piscine, jardin paysager, garage 2 voitures. Finitions haut de gamme, domotique intégrée. Quartier résidentiel sécurisé, à 5 min de la plage.",
+      image:null, date_ajout: new Date().toISOString()
+    };
+
+    const mockBiens = [
+      {id:1, titre:"Villa moderne aux Almadies", type:"villa", prix:85000000, superficie:320, localisation:"Almadies, Dakar", statut:"à vendre"},
+      {id:2, titre:"Appartement F3 Plateau", type:"appartement", prix:350000, superficie:85, localisation:"Plateau, Dakar", statut:"à louer"},
+      {id:3, titre:"Maison Sacré-Cœur", type:"maison", prix:65000000, superficie:200, localisation:"Sacré-Cœur 3, Dakar", statut:"à vendre"},
+      {id:4, titre:"Terrain viabilisé Diamniadio", type:"terrain", prix:12000000, superficie:500, localisation:"Diamniadio", statut:"à vendre"},
+      {id:5, titre:"Villa Fann Résidence", type:"villa", prix:120000000, superficie:450, localisation:"Fann Résidence, Dakar", statut:"à vendre"},
+      {id:6, titre:"Bureau Mermoz", type:"bureau", prix:450000, superficie:60, localisation:"Mermoz, Dakar", statut:"à louer"},
+      {id:7, titre:"Appartement Ngor", type:"appartement", prix:280000, superficie:70, localisation:"Ngor, Dakar", statut:"à louer"},
+      {id:8, titre:"Maison Liberté 6", type:"maison", prix:45000000, superficie:150, localisation:"Liberté 6, Dakar", statut:"à vendre"},
+      {id:9, titre:"Villa Saly Portudal", type:"villa", prix:95000000, superficie:380, localisation:"Saly Portudal", statut:"à vendre"},
+    ];
+
+    // ======== STATE ========
+    let currentBien = null;
+    let galleryImages = [];
+    let galleryIndex = 0;
+
+    // ======== UTILS ========
+    function formatPrix(prix, statut) {
+      const f = prix.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      return statut === 'à louer' ? `${f} FCFA/mois` : `${f} FCFA`;
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '—';
+      try {
+        return new Date(iso).toLocaleDateString('fr-FR', { day:'2-digit', month:'2-digit', year:'numeric' });
+      } catch { return '—'; }
+    }
+
+    function typeLabel(t) {
+      return { villa:'Villa', maison:'Maison', appartement:'Appartement', terrain:'Terrain', bureau:'Bureau' }[t] || t;
+    }
+
+    // ======== AUTH ========
+    function initAuth() {
+      const user = JSON.parse(sessionStorage.getItem('teranga_user') || 'null');
+      if (user) {
+        document.getElementById('nav-auth-zone').classList.add('hidden');
+        const uz = document.getElementById('nav-user-zone');
+        uz.classList.remove('hidden');
+        uz.classList.add('flex');
+        document.getElementById('nav-username').textContent = user.prenom || user.email || '';
+        // Cacher le formulaire contact (réservé aux non-connectés)
+        document.getElementById('form-contact').classList.add('hidden');
+      }
+      return user;
+    }
+
+    function logoutUser() {
+      sessionStorage.removeItem('teranga_user');
+      fetch('/api/auth/logout', { method: 'POST', credentials: 'include' })
+        .finally(() => window.location.reload());
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    // ======== GALERIE ========
+    function buildGallery(bien) {
+      // Utilise l'image du bien ou génère des placeholders
+      galleryImages = bien.image ? [bien.image, null, null, null] : [null, null, null, null];
+      galleryIndex = 0;
+      renderGalleryMain();
+      renderThumbs();
+    }
+
+    function renderGalleryMain() {
+      const container = document.getElementById('gallery-main');
+      const img = galleryImages[galleryIndex];
+      if (img) {
+        container.innerHTML = `<img src="${img}" alt="Photo ${galleryIndex+1}" class="w-full h-full object-cover gallery-img">`;
+      } else {
+        const labels = ['Vue principale', 'Salon', 'Cuisine', 'Extérieur'];
+        container.innerHTML = `
+          <div class="w-full h-full flex flex-col items-center justify-center" style="background:linear-gradient(135deg,#B08D57${12+galleryIndex*8}%,#1C1C1C22);">
+            <svg width="64" height="64" fill="none" stroke="#B08D57" stroke-width="1" viewBox="0 0 24 24" opacity="0.5"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>
+            <p class="text-white/50 text-sm mt-2 font-medium">${labels[galleryIndex] || 'Photo'}</p>
+          </div>`;
+      }
+    }
+
+    function renderThumbs() {
+      const thumbs = document.getElementById('gallery-thumbs');
+      const labels = ['Vue principale', 'Salon', 'Cuisine', 'Extérieur'];
+      thumbs.innerHTML = galleryImages.map((img, i) => `
+        <button onclick="setGalleryIndex(${i})" class="relative flex-shrink-0 w-20 h-14 rounded-lg overflow-hidden border-2 ${i===galleryIndex ? 'border-gold' : 'border-transparent'} transition-all" id="thumb-${i}">
+          ${img
+            ? `<img src="${img}" class="w-full h-full object-cover">`
+            : `<div class="w-full h-full flex items-center justify-center text-xs text-white/60 font-medium" style="background:linear-gradient(135deg,#B08D5722,#1C1C1C44);">${labels[i]||''}</div>`
+          }
+        </button>`).join('');
+    }
+
+    function setGalleryIndex(i) {
+      galleryIndex = i;
+      renderGalleryMain();
+      // Mettre à jour classes thumbs
+      document.querySelectorAll('#gallery-thumbs button').forEach((b, j) => {
+        b.classList.toggle('border-gold', j === i);
+        b.classList.toggle('border-transparent', j !== i);
+      });
+    }
+
+    function galleryPrev() {
+      setGalleryIndex((galleryIndex - 1 + galleryImages.length) % galleryImages.length);
+    }
+
+    function galleryNext() {
+      setGalleryIndex((galleryIndex + 1) % galleryImages.length);
+    }
+
+    // ======== BADGES GALERIE ========
+    function renderGalleryBadges(bien) {
+      const badgesEl = document.getElementById('gallery-badges');
+      const typeColors = { villa:'bg-amber-50 text-amber-800', maison:'bg-amber-50 text-amber-800', appartement:'bg-amber-50 text-amber-800', terrain:'bg-amber-50 text-amber-800', bureau:'bg-amber-50 text-amber-800' };
+      const tc = typeColors[bien.type] || 'bg-cream-2 text-ink-3';
+      const scStyle = bien.statut === 'à louer' ? 'background:#B08D57;color:#fff;' : 'background:#4a7c59;color:#fff;';
+      const sl = bien.statut === 'à louer' ? 'À louer' : 'À vendre';
+      badgesEl.innerHTML = `
+        <span class="${tc} text-xs font-semibold px-2.5 py-1 rounded-full">${typeLabel(bien.type)}</span>
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-full" style="${scStyle}">${sl}</span>`;
+    }
+
+    // ======== RENDER DETAIL ========
+    function renderDetail(bien) {
+      currentBien = bien;
+
+      // Fil d'ariane
+      document.getElementById('breadcrumb-titre').textContent = bien.titre;
+      document.title = `${bien.titre} — Teranga Immo`;
+      initShareBar(bien.titre);
+
+      // Galerie
+      buildGallery(bien);
+      renderGalleryBadges(bien);
+
+      // Infos texte
+      document.getElementById('detail-titre').textContent = bien.titre;
+      document.getElementById('detail-localisation').textContent = bien.localisation;
+      document.getElementById('detail-prix').textContent = formatPrix(bien.prix, bien.statut);
+      document.getElementById('info-superficie').textContent = bien.superficie ? `${bien.superficie} m²` : '—';
+      document.getElementById('info-type').textContent = typeLabel(bien.type);
+      document.getElementById('info-statut').textContent = bien.statut || '—';
+      document.getElementById('info-date').textContent = formatDate(bien.date_ajout);
+      document.getElementById('detail-description').textContent = bien.description || 'Aucune description disponible.';
+
+      // Pièces
+      const pieces = [
+        { key: 'nb_chambres', label: 'Chambre',     icon: '<path d="M3 7v13h18V7"/><path d="M3 7l9-4 9 4"/><rect x="9" y="13" width="6" height="7"/>' },
+        { key: 'nb_sdb',      label: 'Salle de bain', icon: '<path d="M9 6 Q9 3 12 3 Q15 3 15 6"/><rect x="5" y="6" width="14" height="10" rx="2"/><path d="M5 16v3"/><path d="M19 16v3"/>' },
+        { key: 'nb_salons',   label: 'Salon',        icon: '<rect x="2" y="7" width="20" height="13" rx="2"/><path d="M2 12h20"/>' },
+        { key: 'nb_cuisines', label: 'Cuisine',       icon: '<path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/>' },
+        { key: 'nb_garages',  label: 'Garage',        icon: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/>' },
+      ];
+      const piecesData = pieces.filter(p => bien[p.key] != null && bien[p.key] > 0);
+      const piecesEl = document.getElementById('detail-pieces');
+      const sectionPieces = document.getElementById('section-pieces');
+      if (piecesData.length > 0) {
+        piecesEl.innerHTML = piecesData.map(p => `
+          <div class="bg-cream-2 rounded-xl p-4 text-center">
+            <div style="display:flex;justify-content:center;margin-bottom:8px;">
+              <svg width="22" height="22" fill="none" stroke="#C8A96E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">${p.icon}</svg>
+            </div>
+            <p class="font-bold text-ink" style="font-size:1.3rem;line-height:1;">${bien[p.key]}</p>
+            <p class="text-ink-4 text-xs uppercase tracking-wide mt-1">${p.label}${bien[p.key] > 1 ? 's' : ''}</p>
+          </div>`).join('');
+        sectionPieces.style.display = '';
+      } else {
+        sectionPieces.style.display = 'none';
+      }
+
+      // Carte
+      document.getElementById('map-label').textContent = bien.localisation;
+      document.getElementById('map-address').textContent = bien.localisation;
+
+      // Sidebar prix
+      document.getElementById('sidebar-prix').textContent = formatPrix(bien.prix, bien.statut);
+      const statBadge = document.getElementById('sidebar-statut-badge');
+      if (bien.statut === 'à louer') {
+        statBadge.textContent = 'À louer';
+        statBadge.className = 'inline-block text-xs font-semibold px-3 py-1 rounded-full mb-5';
+        statBadge.style.cssText = 'background:rgba(176,141,87,0.12);color:#8B6D3F;border:1px solid rgba(176,141,87,0.3);';
+      } else {
+        statBadge.textContent = 'À vendre';
+        statBadge.className = 'inline-block text-xs font-semibold px-3 py-1 rounded-full mb-5 bg-green-100 text-green-700';
+      }
+
+      // Boutons CTA selon statut
+      setupCtaButtons(bien);
+
+      // Biens similaires
+      renderSimilar(bien);
+
+      // Afficher contenu
+      document.getElementById('skeleton').classList.add('hidden');
+      document.getElementById('detail-content').classList.remove('hidden');
+
+      // Fade-in
+      setTimeout(observeFadeIns, 50);
+    }
+
+    // ======== BIENS SIMILAIRES ========
+    function renderSimilar(bien) {
+      const similars = mockBiens
+        .filter(b => b.id !== bien.id && b.type === bien.type)
+        .slice(0, 3);
+
+      // Si pas assez du même type, compléter
+      if (similars.length < 3) {
+        mockBiens.filter(b => b.id !== bien.id && !similars.find(s => s.id === b.id))
+          .slice(0, 3 - similars.length)
+          .forEach(b => similars.push(b));
+      }
+
+      const grid = document.getElementById('similar-grid');
+      grid.innerHTML = similars.slice(0,3).map(b => `
+        <a href="/detail.html?id=${b.id}" class="similar-card block bg-white rounded-xl border border-cream-3 overflow-hidden no-underline">
+          <div class="h-28 flex items-center justify-center" style="background:linear-gradient(135deg,#B08D5722,#1C1C1C22);">
+            ${b.image ? `<img src="${b.image}" class="w-full h-full object-cover">` : `<svg width="32" height="32" fill="none" stroke="#B08D57" stroke-width="1.5" viewBox="0 0 24 24" opacity="0.5"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>`}
+          </div>
+          <div class="p-3">
+            <p class="text-xs font-semibold text-ink leading-tight mb-1" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${b.titre}</p>
+            <p class="text-gold text-xs font-semibold">${formatPrix(b.prix, b.statut)}</p>
+          </div>
+        </a>`).join('');
+    }
+
+    // ======== PARTAGE ========
+    function initShareBar(titre) {
+      const url = encodeURIComponent(window.location.href);
+      const text = encodeURIComponent((titre || 'Teranga Immo') + ' — ' + window.location.href);
+      document.getElementById('btn-whatsapp').href  = 'https://wa.me/?text=' + text;
+      document.getElementById('btn-facebook').href  = 'https://www.facebook.com/sharer/sharer.php?u=' + url;
+    }
+
+    function copyDetailLink(btn) {
+      navigator.clipboard.writeText(window.location.href).then(() => {
+        const orig = btn.innerHTML;
+        btn.innerHTML = '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Copié !';
+        btn.style.borderColor = '#B08D57';
+        btn.style.color = '#B08D57';
+        setTimeout(() => { btn.innerHTML = orig; btn.style.borderColor = ''; btn.style.color = ''; }, 2000);
+      });
+    }
+
+    // ======== BOUTONS CTA ========
+    function setupCtaButtons(bien) {
+      const btnAchat    = document.getElementById('btn-achat');
+      const btnLocation = document.getElementById('btn-location');
+      if (bien.statut === 'à louer') {
+        btnAchat.style.display    = 'none';
+        btnLocation.style.display = '';
+      } else {
+        btnLocation.style.display = 'none';
+        btnAchat.style.display    = '';
+      }
+    }
+
+    // ======== RESERVER ========
+    function handleReserver(type) {
+      const user = JSON.parse(sessionStorage.getItem('teranga_user') || 'null');
+      if (!user) {
+        sessionStorage.setItem('pending_resa_action', type);
+        window.location.href = `/login.html?redirect=${encodeURIComponent(window.location.href)}`;
+        return;
+      }
+      // Fermer tous les formulaires
+      ['visite', 'achat', 'location'].forEach(t =>
+        document.getElementById(`form-${t}`).classList.add('hidden')
+      );
+      // Ouvrir le bon formulaire
+      const form = document.getElementById(`form-${type}`);
+      form.classList.remove('hidden');
+      // Pré-remplir nom et email depuis la session
+      const nomEl   = document.getElementById(`${type}-nom`);
+      const emailEl = document.getElementById(`${type}-email`);
+      if (nomEl)   nomEl.value   = ([user.prenom, user.nom].filter(Boolean).join(' ')) || '';
+      if (emailEl) emailEl.value = user.email || '';
+      setTimeout(() => form.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+    }
+
+    function closeResaForm() {
+      ['visite', 'achat', 'location'].forEach(t =>
+        document.getElementById(`form-${t}`).classList.add('hidden')
+      );
+    }
+
+    // ======== SUBMIT CONTACT ========
+    function submitContact(e) {
+      e.preventDefault();
+      showToast('Votre message a bien été envoyé ! Notre équipe vous contactera sous 24h.');
+      e.target.reset();
+    }
+
+    // ======== SUBMIT RESERVATION ========
+    async function submitReservation(e, type) {
+      e.preventDefault();
+      const nom   = document.getElementById(`${type}-nom`)?.value?.trim();
+      const tel   = document.getElementById(`${type}-tel`)?.value?.trim();
+      const email = document.getElementById(`${type}-email`)?.value?.trim();
+      let payload = { bien_id: currentBien?.id, type, nom, tel, email };
+
+      if (type === 'visite') {
+        const date  = document.getElementById('visite-date').value;
+        const heure = document.getElementById('visite-heure').value;
+        if (!date || !heure) { showToast('Veuillez remplir tous les champs requis.'); return; }
+        payload.date_debut = date;
+        payload.heure      = heure;
+        payload.message    = document.getElementById('visite-message').value;
+      } else if (type === 'achat') {
+        const financement = document.getElementById('achat-financement').value;
+        if (!financement) { showToast('Veuillez sélectionner un mode de financement.'); return; }
+        payload.financement = financement;
+        payload.message     = document.getElementById('achat-message').value;
+      } else if (type === 'location') {
+        const date  = document.getElementById('location-date').value;
+        const duree = document.getElementById('location-duree').value;
+        if (!date || !duree) { showToast('Veuillez remplir tous les champs requis.'); return; }
+        payload.date_debut = date;
+        payload.duree      = duree;
+        payload.message    = document.getElementById('location-message').value;
+      }
+
+      try {
+        await fetch('/api/reservations', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        showToast('Votre demande a bien été envoyée ! Notre équipe vous contactera sous 24h.');
+        e.target.reset();
+        closeResaForm();
+        setTimeout(() => { window.location.href = '/client/reservations.html'; }, 2000);
+      } catch {
+        showToast('Erreur lors de l\'envoi. Veuillez réessayer.');
+      }
+    }
+
+    // ======== TOAST ========
+    function showToast(msg, duration = 4000) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('opacity-0', 'pointer-events-none', '-translate-y-2');
+      t.classList.add('opacity-100');
+      setTimeout(() => {
+        t.classList.add('opacity-0', 'pointer-events-none', '-translate-y-2');
+        t.classList.remove('opacity-100');
+      }, duration);
+    }
+
+    // ======== FADE IN OBSERVER ========
+    function observeFadeIns() {
+      const els = document.querySelectorAll('.fade-in');
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach((entry, i) => {
+          if (entry.isIntersecting) {
+            setTimeout(() => entry.target.classList.add('visible'), i * 100);
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.05 });
+      els.forEach(el => obs.observe(el));
+    }
+
+    // ======== LOAD BIEN ========
+    async function loadBien() {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id');
+
+      if (!id) {
+        document.getElementById('skeleton').classList.add('hidden');
+        document.getElementById('error-state').classList.remove('hidden');
+        return;
+      }
+
+      let bien = null;
+
+      try {
+        const res = await fetch(`/api/biens/${id}`);
+        if (!res.ok) throw new Error('Non trouvé');
+        const json = await res.json();
+        bien = json.data || json;
+      } catch {
+        // Fallback mock
+        bien = mockBiens.find(b => b.id === parseInt(id)) || null;
+        if (bien) {
+          // Enrichir avec les champs manquants
+          bien = {
+            ...mockDetail,
+            ...bien,
+            description: mockDetail.description,
+            date_ajout: new Date().toISOString()
+          };
+        }
+      }
+
+      if (!bien) {
+        document.getElementById('skeleton').classList.add('hidden');
+        document.getElementById('error-state').classList.remove('hidden');
+        return;
+      }
+
+      renderDetail(bien);
+
+      // Après retour depuis login : ouvrir automatiquement la fiche choisie
+      const pendingAction = sessionStorage.getItem('pending_resa_action');
+      if (pendingAction && ['visite', 'achat', 'location'].includes(pendingAction)) {
+        sessionStorage.removeItem('pending_resa_action');
+        setTimeout(() => handleReserver(pendingAction), 400);
+      }
+    }
+
+    // ======== INIT ========
+    initAuth();
+    loadBien();
+  </script>
+</body>
+</html>

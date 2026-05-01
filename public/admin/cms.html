@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CMS — Teranga Immo Admin</title>
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/admin/admin.css" />
+  <style>
+    /* ── CMS Layout ── */
+    .cms-layout { display:flex; height:100vh; overflow:hidden; }
+    .cms-sidebar { width:220px; min-width:220px; background:#111; display:flex; flex-direction:column; border-right:1px solid rgba(255,255,255,.08); overflow-y:auto; }
+    .cms-sidebar-logo { padding:20px 18px 14px; border-bottom:1px solid rgba(255,255,255,.07); display:flex; align-items:center; gap:10px; color:#B08D57; font-weight:700; font-size:.95rem; text-decoration:none; }
+    .cms-sidebar-logo svg { flex-shrink:0; }
+    .cms-nav { padding:10px 8px; flex:1; }
+    .cms-nav a { display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:8px; color:rgba(255,255,255,.6); text-decoration:none; font-size:.84rem; font-weight:500; transition:all .15s; margin-bottom:2px; cursor:pointer; }
+    .cms-nav a:hover { background:rgba(255,255,255,.06); color:#fff; }
+    .cms-nav a.active { background:rgba(176,141,87,.15); color:#B08D57; }
+    .cms-sidebar-footer { padding:12px 8px; border-top:1px solid rgba(255,255,255,.07); }
+
+    /* ── CMS Main ── */
+    .cms-main { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+    .cms-topbar { background:#161616; border-bottom:1px solid rgba(255,255,255,.08); padding:0 24px; height:58px; display:flex; align-items:center; gap:12px; flex-shrink:0; }
+    .cms-topbar h1 { font-size:1rem; font-weight:600; color:#fff; flex:1; }
+    .cms-draft-badge { background:rgba(245,158,11,.15); border:1px solid rgba(245,158,11,.3); color:#f59e0b; border-radius:20px; padding:3px 12px; font-size:.75rem; font-weight:600; display:none; }
+    .cms-draft-badge.show { display:inline-flex; align-items:center; gap:6px; }
+    .cms-content { flex:1; overflow-y:auto; padding:24px; }
+
+    /* ── Sections / Tabs ── */
+    .cms-section { display:none; }
+    .cms-section.active { display:block; }
+
+    /* ── Cards ── */
+    .cms-card { background:#1a1a1a; border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:20px 22px; margin-bottom:18px; }
+    .cms-card-title { font-size:.82rem; font-weight:700; color:rgba(255,255,255,.4); text-transform:uppercase; letter-spacing:.07em; margin-bottom:16px; }
+
+    /* ── Fields ── */
+    .field-row { display:flex; flex-direction:column; gap:5px; margin-bottom:16px; }
+    .field-row:last-child { margin-bottom:0; }
+    .field-row label { font-size:.8rem; color:rgba(255,255,255,.6); font-weight:500; }
+    .field-row input[type=text], .field-row input[type=email], .field-row input[type=tel],
+    .field-row input[type=number], .field-row textarea, .field-row select {
+      background:#111; border:1px solid rgba(255,255,255,.12); border-radius:8px;
+      color:#fff; font-size:.85rem; padding:9px 12px; width:100%;
+      transition:border-color .15s; outline:none; font-family:inherit;
+    }
+    .field-row input:focus, .field-row textarea:focus, .field-row select:focus { border-color:#B08D57; }
+    .field-row textarea { resize:vertical; min-height:80px; }
+    .field-2col { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .field-3col { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; }
+
+    /* ── Color picker ── */
+    .color-field { display:flex; align-items:center; gap:10px; }
+    .color-field input[type=color] { width:40px; height:36px; border:1px solid rgba(255,255,255,.15); border-radius:6px; cursor:pointer; background:none; padding:2px; }
+    .color-field input[type=text] { flex:1; }
+
+    /* ── Toggle switch ── */
+    .toggle-row { display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid rgba(255,255,255,.06); }
+    .toggle-row:last-child { border-bottom:none; }
+    .toggle-label { font-size:.87rem; color:rgba(255,255,255,.8); }
+    .toggle-sublabel { font-size:.75rem; color:rgba(255,255,255,.35); margin-top:2px; }
+    .toggle { position:relative; display:inline-block; width:44px; height:24px; flex-shrink:0; }
+    .toggle input { opacity:0; width:0; height:0; }
+    .toggle-slider { position:absolute; inset:0; background:#333; border-radius:24px; cursor:pointer; transition:.2s; }
+    .toggle-slider:before { content:''; position:absolute; width:18px; height:18px; left:3px; bottom:3px; background:#fff; border-radius:50%; transition:.2s; }
+    .toggle input:checked + .toggle-slider { background:#B08D57; }
+    .toggle input:checked + .toggle-slider:before { transform:translateX(20px); }
+
+    /* ── Image uploader ── */
+    .img-drop-zone { border:2px dashed rgba(255,255,255,.15); border-radius:10px; padding:28px 20px; text-align:center; cursor:pointer; transition:border-color .15s; }
+    .img-drop-zone:hover, .img-drop-zone.drag-over { border-color:#B08D57; }
+    .img-drop-zone p { color:rgba(255,255,255,.4); font-size:.82rem; margin:0; }
+    .img-drop-zone .drop-icon { font-size:2rem; margin-bottom:8px; opacity:.4; }
+    .img-preview { max-width:100%; max-height:160px; border-radius:8px; display:block; margin:10px auto 0; }
+    .img-url-row { display:flex; align-items:center; gap:8px; margin-top:10px; }
+    .img-url-row input { flex:1; }
+
+    /* ── Testimonials ── */
+    .temoignage-card { background:#111; border:1px solid rgba(255,255,255,.08); border-radius:10px; padding:16px; margin-bottom:12px; position:relative; }
+    .temoignage-card .remove-btn { position:absolute; top:10px; right:10px; background:rgba(239,68,68,.15); color:#ef4444; border:none; border-radius:6px; padding:3px 8px; font-size:.75rem; cursor:pointer; }
+    .star-input { display:flex; gap:4px; }
+    .star-input span { font-size:1.2rem; cursor:pointer; color:#555; transition:color .1s; }
+    .star-input span.active { color:#B08D57; }
+
+    /* ── Biens table ── */
+    .biens-table { width:100%; border-collapse:collapse; }
+    .biens-table th { text-align:left; padding:10px 12px; font-size:.75rem; color:rgba(255,255,255,.35); font-weight:600; text-transform:uppercase; letter-spacing:.05em; border-bottom:1px solid rgba(255,255,255,.06); }
+    .biens-table td { padding:12px; font-size:.84rem; color:rgba(255,255,255,.8); border-bottom:1px solid rgba(255,255,255,.04); vertical-align:middle; }
+    .biens-table tr:hover td { background:rgba(255,255,255,.02); }
+    .biens-badge { display:inline-block; padding:3px 10px; border-radius:20px; font-size:.72rem; font-weight:600; }
+    .biens-badge-vendre { background:rgba(34,197,94,.15); color:#22c55e; }
+    .biens-badge-louer  { background:rgba(59,130,246,.15); color:#3b82f6; }
+    .biens-badge-vendu  { background:rgba(148,163,184,.15); color:#94a3b8; }
+
+    /* ── Preview ── */
+    .preview-overlay { position:fixed; inset:0; background:#000; z-index:1000; display:none; flex-direction:column; }
+    .preview-overlay.open { display:flex; }
+    .preview-topbar { background:#111; border-bottom:1px solid rgba(255,255,255,.1); padding:0 20px; height:52px; display:flex; align-items:center; gap:12px; flex-shrink:0; }
+    .preview-topbar h2 { color:#fff; font-size:.9rem; font-weight:600; flex:1; }
+    .preview-tabs { display:flex; gap:2px; background:rgba(255,255,255,.06); padding:3px; border-radius:8px; }
+    .preview-tab { padding:5px 14px; border-radius:6px; font-size:.78rem; font-weight:600; color:rgba(255,255,255,.5); cursor:pointer; transition:all .15s; border:none; background:transparent; }
+    .preview-tab.active { background:#B08D57; color:#000; }
+    .preview-body { flex:1; display:flex; overflow:hidden; }
+    .preview-frame-wrap { flex:1; display:flex; flex-direction:column; }
+    .preview-frame-label { padding:6px 14px; font-size:.72rem; color:rgba(255,255,255,.35); font-weight:600; background:#0d0d0d; text-align:center; }
+    .preview-frame-wrap iframe { flex:1; border:none; background:#fff; width:100%; height:100%; }
+    .preview-compare { display:flex; flex:1; overflow:hidden; width:100%; }
+    .preview-compare .preview-frame-wrap { border-right:1px solid rgba(255,255,255,.08); }
+
+    /* ── Buttons ── */
+    .btn-cms { padding:8px 18px; border-radius:8px; font-size:.83rem; font-weight:600; cursor:pointer; border:none; transition:all .15s; display:inline-flex; align-items:center; gap:6px; }
+    .btn-publish { background:#B08D57; color:#000; }
+    .btn-publish:hover { background:#9A7A45; }
+    .btn-publish:disabled { opacity:.4; cursor:not-allowed; }
+    .btn-cancel-draft { background:rgba(239,68,68,.15); color:#ef4444; border:1px solid rgba(239,68,68,.3); }
+    .btn-cancel-draft:hover { background:rgba(239,68,68,.25); }
+    .btn-preview { background:rgba(255,255,255,.07); color:rgba(255,255,255,.8); border:1px solid rgba(255,255,255,.12); }
+    .btn-preview:hover { background:rgba(255,255,255,.12); }
+    .btn-add { background:rgba(176,141,87,.12); color:#B08D57; border:1px solid rgba(176,141,87,.25); }
+    .btn-add:hover { background:rgba(176,141,87,.22); }
+    .btn-danger { background:rgba(239,68,68,.12); color:#ef4444; border:1px solid rgba(239,68,68,.25); }
+    .btn-danger:hover { background:rgba(239,68,68,.22); }
+    .btn-sm { padding:5px 12px; font-size:.76rem; }
+
+    /* ── Bien modal ── */
+    .cms-modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,.65); z-index:500; display:none; align-items:center; justify-content:center; }
+    .cms-modal-backdrop.open { display:flex; }
+    .cms-modal { background:#1a1a1a; border:1px solid rgba(255,255,255,.1); border-radius:14px; padding:28px; width:min(620px,95vw); max-height:90vh; overflow-y:auto; }
+    .cms-modal-title { font-size:1rem; font-weight:700; color:#fff; margin-bottom:20px; }
+    .cms-modal-footer { display:flex; gap:10px; justify-content:flex-end; margin-top:22px; padding-top:18px; border-top:1px solid rgba(255,255,255,.08); }
+
+    /* ── Media grid ── */
+    .media-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:10px; margin-top:12px; }
+    .media-item { position:relative; border-radius:8px; overflow:hidden; aspect-ratio:1; background:#111; border:1px solid rgba(255,255,255,.08); }
+    .media-item img { width:100%; height:100%; object-fit:cover; display:block; }
+    .media-item:hover .media-overlay { opacity:1; }
+    .media-overlay { position:absolute; inset:0; background:rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; gap:8px; opacity:0; transition:opacity .15s; flex-direction:column; }
+
+    /* ── Misc ── */
+    .section-title-bar { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; }
+    .section-title-bar h2 { font-size:1.1rem; font-weight:700; color:#fff; }
+    .params-action { display:flex; align-items:center; justify-content:space-between; padding:16px 18px; background:#111; border:1px solid rgba(255,255,255,.06); border-radius:10px; margin-bottom:10px; gap:14px; }
+    .params-action > div { flex:1; }
+    .params-action span { font-size:.85rem; color:rgba(255,255,255,.7); }
+    .params-action small { display:block; font-size:.75rem; color:rgba(255,255,255,.3); margin-top:2px; }
+
+    ::-webkit-scrollbar { width:6px; }
+    ::-webkit-scrollbar-track { background:transparent; }
+    ::-webkit-scrollbar-thumb { background:rgba(255,255,255,.12); border-radius:3px; }
+  </style>
+</head>
+<body>
+
+<div class="cms-layout">
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="cms-sidebar">
+    <a href="/admin/dashboard.html" class="cms-sidebar-logo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+      CMS Site
+    </a>
+
+    <nav class="cms-nav">
+      <a href="#" data-tab="textes" class="active">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Textes
+      </a>
+      <a href="#" data-tab="visuels">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        Visuels
+      </a>
+      <a href="#" data-tab="style">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        Style
+      </a>
+      <a href="#" data-tab="temoignages">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Témoignages
+      </a>
+      <a href="#" data-tab="sections">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        Sections
+      </a>
+      <a href="#" data-tab="biens">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Biens
+      </a>
+      <a href="#" data-tab="parametres">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Paramètres
+      </a>
+    </nav>
+
+    <div class="cms-sidebar-footer">
+      <a href="/admin/users.html" class="btn-cms btn-preview" style="width:100%;justify-content:center;text-decoration:none;box-sizing:border-box;margin-bottom:6px;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        Utilisateurs
+      </a>
+      <a href="/admin/dashboard.html" class="btn-cms btn-preview" style="width:100%;justify-content:center;text-decoration:none;box-sizing:border-box;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+        Dashboard
+      </a>
+    </div>
+  </aside>
+
+  <!-- ══ MAIN ══ -->
+  <div class="cms-main">
+
+    <!-- Topbar -->
+    <div class="cms-topbar">
+      <h1 id="topbar-title">Textes du site</h1>
+      <div class="cms-draft-badge" id="draft-badge">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="draft-count">0</span> modification(s) non publiée(s)
+      </div>
+      <button class="btn-cms btn-preview" id="btn-preview">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        Aperçu
+      </button>
+      <button class="btn-cms btn-cancel-draft" id="btn-cancel" style="display:none">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        Annuler
+      </button>
+      <button class="btn-cms btn-publish" id="btn-publish" disabled>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Publier
+      </button>
+    </div>
+
+    <!-- Content -->
+    <div class="cms-content">
+
+      <!-- ═══ TEXTES ═══ -->
+      <section class="cms-section active" id="tab-textes">
+        <div class="section-title-bar"><h2>Textes du site</h2></div>
+
+        <div class="cms-card">
+          <div class="cms-card-title">Section Hero</div>
+          <div class="field-row">
+            <label>Titre principal</label>
+            <input type="text" id="f-hero-titre" data-key="hero.titre" placeholder="Trouvez votre bien idéal au Sénégal" />
+          </div>
+          <div class="field-row">
+            <label>Sous-titre</label>
+            <input type="text" id="f-hero-sous-titre" data-key="hero.sous_titre" placeholder="Des biens d'exception sélectionnés pour vous" />
+          </div>
+        </div>
+
+        <div class="cms-card">
+          <div class="cms-card-title">Section CTA (Appel à l'action)</div>
+          <div class="field-row">
+            <label>Titre CTA</label>
+            <input type="text" id="f-cta-titre" data-key="cta.titre" placeholder="Prêt à trouver votre bien idéal ?" />
+          </div>
+          <div class="field-row">
+            <label>Sous-titre CTA</label>
+            <textarea id="f-cta-sous-titre" data-key="cta.sous_titre" rows="2" placeholder="Notre équipe d'experts est disponible pour vous accompagner."></textarea>
+          </div>
+        </div>
+
+        <div class="cms-card">
+          <div class="cms-card-title">Informations agence</div>
+          <div class="field-2col">
+            <div class="field-row">
+              <label>Nom de l'agence</label>
+              <input type="text" id="f-agence-nom" data-key="agence.nom" placeholder="Teranga Immo" />
+            </div>
+            <div class="field-row">
+              <label>Adresse</label>
+              <input type="text" id="f-agence-adresse" data-key="agence.adresse" placeholder="Dakar, Sénégal" />
+            </div>
+          </div>
+          <div class="field-2col">
+            <div class="field-row">
+              <label>Téléphone</label>
+              <input type="tel" id="f-agence-tel" data-key="agence.telephone" placeholder="+221 77 000 00 00" />
+            </div>
+            <div class="field-row">
+              <label>Email</label>
+              <input type="email" id="f-agence-email" data-key="agence.email" placeholder="contact@teranga-immo.sn" />
+            </div>
+          </div>
+          <div class="field-row">
+            <label>Description agence</label>
+            <textarea id="f-agence-desc" data-key="agence.description" rows="3" placeholder="Votre partenaire immobilier de confiance au Sénégal."></textarea>
+          </div>
+        </div>
+
+        <div class="cms-card">
+          <div class="cms-card-title">Chiffres clés (Stats)</div>
+          <div class="field-2col">
+            <div class="field-row">
+              <label>Biens disponibles</label>
+              <input type="text" id="f-stats-biens" data-key="stats.biens" placeholder="500+" />
+            </div>
+            <div class="field-row">
+              <label>Clients satisfaits</label>
+              <input type="text" id="f-stats-clients" data-key="stats.clients" placeholder="1 200+" />
+            </div>
+          </div>
+          <div class="field-2col">
+            <div class="field-row">
+              <label>Années d'expérience</label>
+              <input type="text" id="f-stats-annees" data-key="stats.annees" placeholder="14" />
+            </div>
+            <div class="field-row">
+              <label>Villes couvertes</label>
+              <input type="text" id="f-stats-villes" data-key="stats.villes" placeholder="8" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ VISUELS ═══ -->
+      <section class="cms-section" id="tab-visuels">
+        <div class="section-title-bar"><h2>Visuels &amp; images</h2></div>
+
+        <div class="cms-card">
+          <div class="cms-card-title">Logo</div>
+          <div class="img-drop-zone" id="drop-logo">
+            <div class="drop-icon">🖼</div>
+            <p>Glissez une image ou cliquez pour uploader le logo</p>
+          </div>
+          <div class="img-url-row">
+            <input type="text" id="f-logo-url" data-key="logo.url" placeholder="URL du logo (https://... ou /uploads/...)" />
+            <button class="btn-cms btn-preview btn-sm" onclick="syncUrlDraft('logo.url','f-logo-url','preview-logo')">Appliquer URL</button>
+          </div>
+          <img id="preview-logo" class="img-preview" src="" alt="" style="display:none;margin-top:10px;" />
+        </div>
+
+        <div class="cms-card">
+          <div class="cms-card-title">Image de fond Hero</div>
+          <div class="img-drop-zone" id="drop-hero">
+            <div class="drop-icon">🏠</div>
+            <p>Glissez une image ou cliquez (JPG, PNG, WebP — max 10 Mo)</p>
+          </div>
+          <div class="img-url-row" style="margin-top:10px">
+            <input type="text" id="f-hero-image" data-key="hero.image" placeholder="URL de l'image hero" />
+            <button class="btn-cms btn-preview btn-sm" onclick="syncUrlDraft('hero.image','f-hero-image','preview-hero')">Appliquer URL</button>
+          </div>
+          <img id="preview-hero" class="img-preview" src="" alt="" style="display:none;margin-top:10px;" />
+          <div class="field-row" style="margin-top:14px">
+            <label>Dégradé hero (si pas d'image)</label>
+            <input type="text" id="f-hero-gradient" data-key="hero.gradient" placeholder="linear-gradient(135deg, #1a1a2e 0%, #16213e 40%, #0f3460 100%)" />
+          </div>
+        </div>
+
+        <div class="cms-card">
+          <div class="cms-card-title">Photo — Section À propos</div>
+          <div class="img-drop-zone" id="drop-apropos">
+            <div class="drop-icon">📸</div>
+            <p>Glissez une image ou cliquez (JPG, PNG, WebP — max 10 Mo)</p>
+          </div>
+          <div class="img-url-row" style="margin-top:10px">
+            <input type="text" id="f-apropos-image" data-key="apropos.image" placeholder="URL de la photo À propos" />
+            <button class="btn-cms btn-preview btn-sm" onclick="syncUrlDraft('apropos.image','f-apropos-image','preview-apropos')">Appliquer URL</button>
+          </div>
+          <img id="preview-apropos" class="img-preview" src="" alt="" style="display:none;margin-top:10px;" />
+        </div>
+
+        <div class="cms-card">
+          <div class="cms-card-title">Médiathèque</div>
+          <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;">
+            <button class="btn-cms btn-add btn-sm" id="btn-refresh-media">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              Actualiser
+            </button>
+            <span style="font-size:.78rem;color:rgba(255,255,255,.3);">Cliquez sur Utiliser pour copier l'URL dans un champ</span>
+          </div>
+          <div class="media-grid" id="media-grid">
+            <div style="color:rgba(255,255,255,.3);font-size:.8rem;padding:12px;">Chargement...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ STYLE ═══ -->
+      <section class="cms-section" id="tab-style">
+        <div class="section-title-bar"><h2>Style &amp; apparence</h2></div>
+
+        <div class="cms-card">
+          <div class="cms-card-title">Couleurs</div>
+          <div class="field-row">
+            <label>Couleur accent (or)</label>
+            <div class="color-field">
+              <input type="color" id="fc-accent-picker" value="#B08D57" />
+              <input type="text" id="f-couleur-accent" data-key="couleur.accent" placeholder="#B08D57" />
+            </div>
+          </div>
+          <div class="field-row">
+            <label>Fond principal (sections claires)</label>
+            <div class="color-field">
+              <input type="color" id="fc-fond-picker" value="#FAFAF8" />
+              <input type="text" id="f-couleur-fond" data-key="couleur.fond" placeholder="#FAFAF8" />
+            </div>
+          </div>
+          <div class="field-row">
+            <label>Couleur des textes</label>
+            <div class="color-field">
+              <input type="color" id="fc-texte-picker" value="#1A1A1A" />
+              <input type="text" id="f-couleur-texte" data-key="couleur.texte" placeholder="#1A1A1A" />
+            </div>
+          </div>
+        </div>
+
+        <div class="cms-card">
+          <div class="cms-card-title">Typographie</div>
+          <div class="field-2col">
+            <div class="field-row">
+              <label>Police des titres</label>
+              <select id="f-typo-heading" data-key="typo.heading">
+                <option value="Playfair Display">Playfair Display (défaut)</option>
+                <option value="Cormorant Garamond">Cormorant Garamond</option>
+                <option value="Lora">Lora</option>
+                <option value="Merriweather">Merriweather</option>
+                <option value="Libre Baskerville">Libre Baskerville</option>
+                <option value="DM Serif Display">DM Serif Display</option>
+                <option value="Spectral">Spectral</option>
+              </select>
+            </div>
+            <div class="field-row">
+              <label>Police du corps de texte</label>
+              <select id="f-typo-body" data-key="typo.body">
+                <option value="Inter">Inter (défaut)</option>
+                <option value="DM Sans">DM Sans</option>
+                <option value="Manrope">Manrope</option>
+                <option value="Plus Jakarta Sans">Plus Jakarta Sans</option>
+                <option value="Nunito">Nunito</option>
+                <option value="Poppins">Poppins</option>
+                <option value="Raleway">Raleway</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="cms-card">
+          <div class="cms-card-title">Couleurs de fond par section</div>
+          <div class="field-3col">
+            <div class="field-row">
+              <label>Stats (bandeau sombre)</label>
+              <div class="color-field">
+                <input type="color" id="fc-bg-stats" value="#0A0A0A" />
+                <input type="text" id="f-bg-stats" data-key="bg.stats" placeholder="#0A0A0A" />
+              </div>
+            </div>
+            <div class="field-row">
+              <label>Biens en vedette (clair)</label>
+              <div class="color-field">
+                <input type="color" id="fc-bg-vedette" value="#FAFAF8" />
+                <input type="text" id="f-bg-vedette" data-key="bg.vedette" placeholder="#FAFAF8" />
+              </div>
+            </div>
+            <div class="field-row">
+              <label>Avantages (sombre)</label>
+              <div class="color-field">
+                <input type="color" id="fc-bg-avantages" value="#0A0A0A" />
+                <input type="text" id="f-bg-avantages" data-key="bg.avantages" placeholder="#0A0A0A" />
+              </div>
+            </div>
+          </div>
+          <div class="field-3col">
+            <div class="field-row">
+              <label>Témoignages (gris chaud)</label>
+              <div class="color-field">
+                <input type="color" id="fc-bg-temoignages" value="#F2F0EC" />
+                <input type="text" id="f-bg-temoignages" data-key="bg.temoignages" placeholder="#F2F0EC" />
+              </div>
+            </div>
+            <div class="field-row">
+              <label>CTA (sombre profond)</label>
+              <div class="color-field">
+                <input type="color" id="fc-bg-cta" value="#141414" />
+                <input type="text" id="f-bg-cta" data-key="bg.cta" placeholder="#141414" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ TÉMOIGNAGES ═══ -->
+      <section class="cms-section" id="tab-temoignages">
+        <div class="section-title-bar">
+          <h2>Témoignages clients</h2>
+          <button class="btn-cms btn-add btn-sm" id="btn-add-temoignage">+ Ajouter</button>
+        </div>
+        <div id="temoignages-list"></div>
+      </section>
+
+      <!-- ═══ SECTIONS ═══ -->
+      <section class="cms-section" id="tab-sections">
+        <div class="section-title-bar"><h2>Visibilité des sections</h2></div>
+        <div class="cms-card">
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-label">Barre de statistiques</div>
+              <div class="toggle-sublabel">Chiffres clés (biens, clients, années, villes)</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" data-key="section.stats.visible" checked aria-label="Afficher la barre de statistiques" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-label">Biens en vedette</div>
+              <div class="toggle-sublabel">Grille des propriétés mises en avant</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" data-key="section.vedette.visible" checked aria-label="Afficher les biens en vedette" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-label">Avantages</div>
+              <div class="toggle-sublabel">Pourquoi choisir Teranga Immo</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" data-key="section.avantages.visible" checked aria-label="Afficher les avantages" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-label">Témoignages</div>
+              <div class="toggle-sublabel">Avis de clients satisfaits</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" data-key="section.temoignages.visible" checked aria-label="Afficher les témoignages" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-label">Appel à l'action (CTA)</div>
+              <div class="toggle-sublabel">Boutons vers listing et contact</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" data-key="section.cta.visible" checked aria-label="Afficher l'appel à l'action (CTA)" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ BIENS ═══ -->
+      <section class="cms-section" id="tab-biens">
+        <div class="section-title-bar">
+          <h2>Gestion des biens</h2>
+          <button class="btn-cms btn-add btn-sm" id="btn-add-bien">+ Ajouter un bien</button>
+        </div>
+        <div class="cms-card" style="padding:0;overflow:hidden;">
+          <div style="padding:14px 18px;display:flex;gap:10px;border-bottom:1px solid rgba(255,255,255,.06);flex-wrap:wrap;">
+            <input type="text" id="biens-search" placeholder="Rechercher…" style="background:#111;border:1px solid rgba(255,255,255,.1);border-radius:8px;color:#fff;padding:7px 12px;font-size:.82rem;flex:1;min-width:160px;outline:none;font-family:inherit;" />
+            <select id="biens-filter-statut" style="background:#111;border:1px solid rgba(255,255,255,.1);border-radius:8px;color:rgba(255,255,255,.7);padding:7px 10px;font-size:.82rem;outline:none;">
+              <option value="">Tous statuts</option>
+              <option value="à vendre">À vendre</option>
+              <option value="à louer">À louer</option>
+              <option value="vendu">Vendu</option>
+              <option value="loué">Loué</option>
+            </select>
+            <select id="biens-filter-type" style="background:#111;border:1px solid rgba(255,255,255,.1);border-radius:8px;color:rgba(255,255,255,.7);padding:7px 10px;font-size:.82rem;outline:none;">
+              <option value="">Tous types</option>
+              <option value="villa">Villa</option>
+              <option value="maison">Maison</option>
+              <option value="appartement">Appartement</option>
+              <option value="terrain">Terrain</option>
+              <option value="bureau">Bureau</option>
+              <option value="immeuble">Immeuble</option>
+            </select>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="biens-table">
+              <thead>
+                <tr>
+                  <th>Titre</th><th>Type</th><th>Prix</th><th>Superficie</th><th>Localisation</th><th>Statut</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-biens">
+                <tr><td colspan="7" style="text-align:center;color:rgba(255,255,255,.3);padding:24px;">Chargement…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ PARAMÈTRES ═══ -->
+      <section class="cms-section" id="tab-parametres">
+        <div class="section-title-bar"><h2>Paramètres avancés</h2></div>
+
+        <div class="cms-card">
+          <div class="cms-card-title">Export / Import</div>
+          <div class="params-action">
+            <div>
+              <span>Exporter les paramètres</span>
+              <small>Télécharger un fichier JSON avec tous les réglages publiés</small>
+            </div>
+            <button class="btn-cms btn-preview btn-sm" id="btn-export">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Exporter
+            </button>
+          </div>
+          <div class="params-action">
+            <div>
+              <span>Importer des paramètres</span>
+              <small>Charger un fichier JSON exporté précédemment (publie immédiatement)</small>
+            </div>
+            <label class="btn-cms btn-add btn-sm" style="cursor:pointer;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Importer
+              <input type="file" accept=".json" id="input-import" style="display:none;" />
+            </label>
+          </div>
+        </div>
+
+        <!-- ── Historique des modifications ── -->
+        <div class="cms-card" id="history-card">
+          <div class="cms-card-title" style="display:flex;align-items:center;justify-content:space-between;">
+            <span>Historique des publications</span>
+            <button class="btn-cms btn-sm" id="btn-refresh-history" onclick="loadHistory()" style="font-size:0.78rem;padding:3px 10px;">↻ Actualiser</button>
+          </div>
+          <div id="history-list" style="font-size:0.82rem;color:var(--admin-text-secondary, #9B9B9B);">
+            <p style="text-align:center;padding:12px 0;">Chargement…</p>
+          </div>
+        </div>
+
+        <div class="cms-card">
+          <div class="cms-card-title">Brouillon &amp; réinitialisation</div>
+          <div class="params-action">
+            <div>
+              <span>Effacer le brouillon</span>
+              <small>Supprime toutes les modifications non publiées</small>
+            </div>
+            <button class="btn-cms btn-cancel-draft btn-sm" id="btn-clear-draft">Effacer</button>
+          </div>
+          <div class="params-action">
+            <div>
+              <span>Réinitialiser aux valeurs par défaut</span>
+              <small>Remet tous les paramètres aux valeurs d'origine. Irréversible.</small>
+            </div>
+            <button class="btn-cms btn-danger btn-sm" id="btn-reset-defaults">Réinitialiser</button>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /cms-content -->
+  </div><!-- /cms-main -->
+</div><!-- /cms-layout -->
+
+<!-- ══ PREVIEW OVERLAY ══ -->
+<div class="preview-overlay" id="preview-overlay">
+  <div class="preview-topbar">
+    <h2>Aperçu du site</h2>
+    <div class="preview-tabs">
+      <button class="preview-tab active" id="ptab-draft" onclick="setPreviewMode('draft')">Brouillon</button>
+      <button class="preview-tab" id="ptab-published" onclick="setPreviewMode('published')">Publié</button>
+      <button class="preview-tab" id="ptab-compare" onclick="setPreviewMode('compare')">Comparer</button>
+    </div>
+    <div style="flex:1"></div>
+    <button class="btn-cms btn-cancel-draft btn-sm" id="btn-close-preview">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      Fermer
+    </button>
+  </div>
+  <div class="preview-body" id="preview-body" style="flex:1;display:flex;overflow:hidden;"></div>
+</div>
+
+<!-- ══ BIEN MODAL ══ -->
+<div class="cms-modal-backdrop" id="modal-bien" role="none" aria-hidden="true">
+  <div class="cms-modal" role="dialog" aria-modal="true" aria-labelledby="modal-bien-title">
+    <div class="cms-modal-title" id="modal-bien-title">Ajouter un bien</div>
+    <input type="hidden" id="bien-id" />
+
+    <div class="field-2col">
+      <div class="field-row">
+        <label>Titre *</label>
+        <input type="text" id="bien-titre" placeholder="Villa moderne aux Almadies" />
+      </div>
+      <div class="field-row">
+        <label>Type *</label>
+        <select id="bien-type">
+          <option value="villa">Villa</option>
+          <option value="maison">Maison</option>
+          <option value="appartement">Appartement</option>
+          <option value="terrain">Terrain</option>
+          <option value="bureau">Bureau</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-2col">
+      <div class="field-row">
+        <label>Prix (FCFA) *</label>
+        <input type="number" id="bien-prix" placeholder="85000000" min="0" />
+      </div>
+      <div class="field-row">
+        <label>Superficie (m²)</label>
+        <input type="number" id="bien-superficie" placeholder="320" min="0" />
+      </div>
+    </div>
+    <div class="field-2col">
+      <div class="field-row">
+        <label>Localisation *</label>
+        <input type="text" id="bien-localisation" placeholder="Almadies, Dakar" />
+      </div>
+      <div class="field-row">
+        <label>Statut *</label>
+        <select id="bien-statut">
+          <option value="à vendre">À vendre</option>
+          <option value="à louer">À louer</option>
+          <option value="vendu">Vendu</option>
+          <option value="loué">Loué</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row">
+      <label>Description</label>
+      <textarea id="bien-description" rows="2" placeholder="Magnifique villa avec piscine, vue mer..."></textarea>
+    </div>
+
+    <!-- Image du bien -->
+    <div class="field-row" style="margin-top:4px;">
+      <label>Image du bien</label>
+      <div class="img-drop-zone" id="drop-bien" style="padding:16px 20px;">
+        <div class="drop-icon" style="font-size:1.4rem;margin-bottom:4px;">📷</div>
+        <p style="font-size:.78rem;">Glissez une image ou cliquez pour choisir (JPG, PNG, WebP — max 5 Mo)</p>
+      </div>
+      <img id="preview-bien" style="display:none;max-width:100%;max-height:130px;border-radius:8px;margin-top:8px;object-fit:cover;" alt="Aperçu" />
+      <p id="bien-image-name" style="font-size:.75rem;color:rgba(255,255,255,.35);margin-top:4px;"></p>
+    </div>
+
+    <div class="cms-modal-footer">
+      <button class="btn-cms btn-cancel-draft" onclick="closeBienModal()">Annuler</button>
+      <button class="btn-cms btn-publish" id="btn-save-bien" onclick="saveBien()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TOAST ══ -->
+<div id="cms-toast" style="position:fixed;bottom:24px;right:24px;z-index:2000;display:none;
+  background:#1a1a1a;border:1px solid rgba(255,255,255,.12);border-radius:10px;
+  padding:12px 18px;color:#fff;font-size:.84rem;box-shadow:0 4px 20px rgba(0,0,0,.4);
+  align-items:center;gap:10px;max-width:340px;"></div>
+
+<script src="/js/utils.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/auth.js"></script>
+<script>
+/* ═══════════════════════════════════════════════════════
+   DRAFT SYSTEM
+═══════════════════════════════════════════════════════ */
+const DRAFT_KEY = 'teranga_cms_draft';
+let publishedState = {};
+let draftState     = {};
+
+function loadDraft() {
+  try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}'); } catch { return {}; }
+}
+function saveDraft() {
+  localStorage.setItem(DRAFT_KEY, JSON.stringify(draftState));
+}
+function clearDraft() {
+  draftState = {};
+  localStorage.removeItem(DRAFT_KEY);
+  updateDraftUI();
+}
+function setDraft(key, value) {
+  if (String(publishedState[key] ?? '') === String(value)) {
+    delete draftState[key];
+  } else {
+    draftState[key] = value;
+  }
+  saveDraft();
+  updateDraftUI();
+  sendLivePreview();
+}
+function updateDraftUI() {
+  const count = Object.keys(draftState).length;
+  const badge = document.getElementById('draft-badge');
+  const cancelBtn = document.getElementById('btn-cancel');
+  const publishBtn = document.getElementById('btn-publish');
+  document.getElementById('draft-count').textContent = count;
+
+  if (count > 0) {
+    badge.classList.add('show');
+    cancelBtn.style.display = '';
+    publishBtn.disabled = false;
+  } else {
+    badge.classList.remove('show');
+    cancelBtn.style.display = 'none';
+    publishBtn.disabled = true;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   WIRE FIELDS → DRAFT
+═══════════════════════════════════════════════════════ */
+function wireFields() {
+  document.querySelectorAll('input[data-key]:not([type=color]):not([type=checkbox]), textarea[data-key], select[data-key]').forEach(el => {
+    const key = el.dataset.key;
+    el.addEventListener('input',  () => setDraft(key, el.value));
+    el.addEventListener('change', () => setDraft(key, el.value));
+  });
+
+  document.querySelectorAll('input[type=checkbox][data-key]').forEach(el => {
+    const key = el.dataset.key;
+    el.addEventListener('change', () => setDraft(key, el.checked ? 'true' : 'false'));
+  });
+
+  // Color picker ↔ text field sync
+  const colorPairs = [
+    ['fc-accent-picker',   'f-couleur-accent',   'couleur.accent'],
+    ['fc-fond-picker',     'f-couleur-fond',     'couleur.fond'],
+    ['fc-texte-picker',    'f-couleur-texte',    'couleur.texte'],
+    ['fc-bg-stats',        'f-bg-stats',         'bg.stats'],
+    ['fc-bg-vedette',      'f-bg-vedette',       'bg.vedette'],
+    ['fc-bg-avantages',    'f-bg-avantages',     'bg.avantages'],
+    ['fc-bg-temoignages',  'f-bg-temoignages',   'bg.temoignages'],
+    ['fc-bg-cta',          'f-bg-cta',           'bg.cta'],
+  ];
+  colorPairs.forEach(([pid, tid, key]) => {
+    const picker = document.getElementById(pid);
+    const text   = document.getElementById(tid);
+    if (!picker || !text) return;
+    picker.addEventListener('input', () => { text.value = picker.value; setDraft(key, picker.value); });
+    text.addEventListener('input',   () => {
+      if (/^#[0-9a-fA-F]{6}$/.test(text.value)) picker.value = text.value;
+      setDraft(key, text.value);
+    });
+  });
+}
+
+/* ═══════════════════════════════════════════════════════
+   POPULATE FORMS
+═══════════════════════════════════════════════════════ */
+function populateForms(s) {
+  document.querySelectorAll('[data-key]').forEach(el => {
+    const key = el.dataset.key;
+    if (s[key] === undefined) return;
+    if (el.type === 'checkbox') {
+      el.checked = s[key] !== 'false';
+    } else if (el.type !== 'color') {
+      el.value = s[key];
+    }
+  });
+
+  // Sync color pickers
+  const colorMap = {
+    'couleur.accent': 'fc-accent-picker', 'couleur.fond': 'fc-fond-picker',
+    'couleur.texte': 'fc-texte-picker', 'bg.stats': 'fc-bg-stats',
+    'bg.vedette': 'fc-bg-vedette', 'bg.avantages': 'fc-bg-avantages',
+    'bg.temoignages': 'fc-bg-temoignages', 'bg.cta': 'fc-bg-cta',
+  };
+  Object.entries(colorMap).forEach(([key, pid]) => {
+    if (s[key] && /^#[0-9a-fA-F]{3,8}$/.test(s[key])) {
+      const el = document.getElementById(pid);
+      if (el) el.value = s[key];
+    }
+  });
+
+  refreshImgPreview('f-logo-url',      'preview-logo');
+  refreshImgPreview('f-hero-image',    'preview-hero');
+  refreshImgPreview('f-apropos-image', 'preview-apropos');
+
+  if (s['temoignages']) {
+    try { renderTemoignages(JSON.parse(s['temoignages'])); } catch {}
+  } else {
+    renderTemoignages([]);
+  }
+}
+
+function refreshImgPreview(inputId, previewId) {
+  const input = document.getElementById(inputId);
+  const img   = document.getElementById(previewId);
+  if (!input || !img) return;
+  const url = input.value.trim();
+  if (url) { img.src = url; img.style.display = 'block'; }
+  else      { img.style.display = 'none'; }
+}
+
+function syncUrlDraft(key, inputId, previewId) {
+  const url = document.getElementById(inputId)?.value.trim() || '';
+  setDraft(key, url);
+  refreshImgPreview(inputId, previewId);
+  showToast('URL enregistrée en brouillon', 'info');
+}
+
+/* ═══════════════════════════════════════════════════════
+   TÉMOIGNAGES
+═══════════════════════════════════════════════════════ */
+let temoignages = [];
+
+function renderTemoignages(list) {
+  temoignages = list;
+  const container = document.getElementById('temoignages-list');
+  if (!list.length) {
+    container.innerHTML = '<div style="color:rgba(255,255,255,.3);font-size:.85rem;padding:20px;background:#1a1a1a;border-radius:10px;">Aucun témoignage. Cliquez sur + Ajouter.</div>';
+    return;
+  }
+  container.innerHTML = list.map((t, i) => `
+    <div class="temoignage-card">
+      <button class="remove-btn" onclick="removeTemoignage(${i})">Supprimer</button>
+      <div class="field-2col" style="margin-bottom:10px">
+        <div class="field-row">
+          <label>Auteur</label>
+          <input type="text" value="${esc(t.auteur||'')}" oninput="updateTemoignage(${i},'auteur',this.value)" placeholder="Aminata Diallo" style="background:#1a1a1a;border:1px solid rgba(255,255,255,.12);border-radius:8px;color:#fff;font-size:.85rem;padding:9px 12px;width:100%;outline:none;font-family:inherit;box-sizing:border-box;" />
+        </div>
+        <div class="field-row">
+          <label>Poste / Ville</label>
+          <input type="text" value="${esc(t.poste||'')}" oninput="updateTemoignage(${i},'poste',this.value)" placeholder="Cliente, Dakar" style="background:#1a1a1a;border:1px solid rgba(255,255,255,.12);border-radius:8px;color:#fff;font-size:.85rem;padding:9px 12px;width:100%;outline:none;font-family:inherit;box-sizing:border-box;" />
+        </div>
+      </div>
+      <div class="field-row">
+        <label>Texte du témoignage</label>
+        <textarea rows="3" oninput="updateTemoignage(${i},'texte',this.value)" placeholder="Avis client..." style="background:#1a1a1a;border:1px solid rgba(255,255,255,.12);border-radius:8px;color:#fff;font-size:.85rem;padding:9px 12px;width:100%;outline:none;font-family:inherit;box-sizing:border-box;resize:vertical;">${esc(t.texte||'')}</textarea>
+      </div>
+      <div class="field-row">
+        <label>Note</label>
+        <div class="star-input">
+          ${[1,2,3,4,5].map(n => `<span class="${n <= (t.note||5) ? 'active' : ''}" onclick="setNote(${i},${n})">★</span>`).join('')}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function updateTemoignage(idx, field, val) {
+  if (temoignages[idx]) {
+    temoignages[idx][field] = val;
+    setDraft('temoignages', JSON.stringify(temoignages));
+  }
+}
+function removeTemoignage(idx) {
+  temoignages.splice(idx, 1);
+  renderTemoignages(temoignages);
+  setDraft('temoignages', JSON.stringify(temoignages));
+}
+function setNote(idx, note) {
+  if (temoignages[idx]) {
+    temoignages[idx].note = note;
+    const stars = document.querySelectorAll(`#temoignages-list .temoignage-card:nth-child(${idx+1}) .star-input span`);
+    stars.forEach((s, i) => s.classList.toggle('active', i < note));
+    setDraft('temoignages', JSON.stringify(temoignages));
+  }
+}
+document.getElementById('btn-add-temoignage').addEventListener('click', () => {
+  temoignages.push({ auteur: '', poste: '', texte: '', note: 5 });
+  renderTemoignages(temoignages);
+  setDraft('temoignages', JSON.stringify(temoignages));
+});
+
+/* ═══════════════════════════════════════════════════════
+   PREVIEW
+═══════════════════════════════════════════════════════ */
+let previewMode = 'draft';
+let iframeDraft = null, iframePublished = null;
+
+function setPreviewMode(mode) {
+  previewMode = mode;
+  ['draft','published','compare'].forEach(m => {
+    document.getElementById('ptab-' + m)?.classList.toggle('active', m === mode);
+  });
+  buildPreview();
+}
+
+function buildPreview() {
+  const body = document.getElementById('preview-body');
+  sessionStorage.setItem('cms_edit_mode', 'true');
+
+  if (previewMode === 'compare') {
+    body.innerHTML = `
+      <div class="preview-compare" style="flex:1;display:flex;overflow:hidden;width:100%;">
+        <div class="preview-frame-wrap" style="flex:1;display:flex;flex-direction:column;border-right:1px solid rgba(255,255,255,.08);">
+          <div class="preview-frame-label">VERSION PUBLIÉE</div>
+          <iframe id="if-published" src="/index.html"></iframe>
+        </div>
+        <div class="preview-frame-wrap" style="flex:1;display:flex;flex-direction:column;">
+          <div class="preview-frame-label">VERSION BROUILLON</div>
+          <iframe id="if-draft" src="/index.html"></iframe>
+        </div>
+      </div>`;
+    iframePublished = document.getElementById('if-published');
+    iframeDraft     = document.getElementById('if-draft');
+    iframeDraft.addEventListener('load', () => sendToFrame(iframeDraft, mergedState()), { once: true });
+  } else if (previewMode === 'published') {
+    body.innerHTML = `<div style="flex:1;display:flex;flex-direction:column;width:100%;"><iframe id="if-published" src="/index.html" style="flex:1;border:none;width:100%;"></iframe></div>`;
+    iframeDraft = null;
+    iframePublished = document.getElementById('if-published');
+  } else {
+    body.innerHTML = `<div style="flex:1;display:flex;flex-direction:column;width:100%;"><iframe id="if-draft" src="/index.html" style="flex:1;border:none;width:100%;"></iframe></div>`;
+    iframePublished = null;
+    iframeDraft = document.getElementById('if-draft');
+    iframeDraft.addEventListener('load', () => sendToFrame(iframeDraft, mergedState()), { once: true });
+  }
+}
+
+function mergedState() { return { ...publishedState, ...draftState }; }
+
+function sendToFrame(frame, settings) {
+  if (!frame) return;
+  try { frame.contentWindow.postMessage({ type: 'TERANGA_DRAFT_PREVIEW', settings }, window.location.origin); } catch {}
+}
+function sendLivePreview() {
+  if (iframeDraft) sendToFrame(iframeDraft, mergedState());
+}
+
+document.getElementById('btn-preview').addEventListener('click', () => {
+  document.getElementById('preview-overlay').classList.add('open');
+  previewMode = 'draft';
+  ['draft','published','compare'].forEach(m => {
+    document.getElementById('ptab-' + m)?.classList.toggle('active', m === 'draft');
+  });
+  buildPreview();
+});
+document.getElementById('btn-close-preview').addEventListener('click', () => {
+  document.getElementById('preview-overlay').classList.remove('open');
+  sessionStorage.removeItem('cms_edit_mode');
+  iframeDraft = null; iframePublished = null;
+  document.getElementById('preview-body').innerHTML = '';
+});
+
+/* ═══════════════════════════════════════════════════════
+   PUBLISH / CANCEL
+═══════════════════════════════════════════════════════ */
+document.getElementById('btn-publish').addEventListener('click', async () => {
+  if (!Object.keys(draftState).length) return;
+  const btn = document.getElementById('btn-publish');
+  btn.disabled = true;
+  btn.innerHTML = 'Publication…';
+  try {
+    await Api.put('/api/settings', draftState);
+    Object.assign(publishedState, draftState);
+    clearDraft();
+    showToast('Modifications publiées avec succès !', 'success');
+    loadHistory();
+  } catch (err) {
+    console.error('[Publish] Erreur:', err);
+    showToast('Erreur : ' + (err.message || 'Impossible de publier'), 'error');
+  } finally {
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Publier';
+    updateDraftUI();
+  }
+});
+
+document.getElementById('btn-cancel').addEventListener('click', () => {
+  if (!confirm('Annuler toutes les modifications non publiées ?')) return;
+  clearDraft();
+  populateForms(publishedState);
+  showToast('Modifications annulées', 'info');
+});
+
+/* ═══════════════════════════════════════════════════════
+   BIENS CRUD
+═══════════════════════════════════════════════════════ */
+let allBiens = [];
+
+async function loadBiens() {
+  try {
+    const res = await Api.get('/api/biens?limit=200');
+    allBiens = res.data || res.biens || [];
+    filterBiens();
+  } catch {
+    document.getElementById('tbody-biens').innerHTML =
+      '<tr><td colspan="7" style="text-align:center;color:rgba(255,255,255,.3);padding:20px;">Erreur de chargement</td></tr>';
+  }
+}
+
+function filterBiens() {
+  const search = document.getElementById('biens-search').value.toLowerCase();
+  const statut = document.getElementById('biens-filter-statut').value;
+  const type   = document.getElementById('biens-filter-type').value;
+  renderBiens(allBiens.filter(b =>
+    (!search || (b.titre||'').toLowerCase().includes(search) || (b.localisation||'').toLowerCase().includes(search)) &&
+    (!statut || b.statut === statut) &&
+    (!type   || b.type === type)
+  ));
+}
+
+function renderBiens(list) {
+  const tbody = document.getElementById('tbody-biens');
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:rgba(255,255,255,.3);padding:20px;">Aucun bien trouvé</td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map(b => {
+    const prix  = b.prix ? Number(b.prix).toLocaleString('fr-FR') + ' FCFA' : '—';
+    const sup   = b.superficie ? b.superficie + ' m²' : '—';
+    const badgeMap = {
+      'à vendre': ['biens-badge-vendre', 'À vendre'],
+      'à louer':  ['biens-badge-louer',  'À louer'],
+      'vendu':    ['biens-badge-vendu',   'Vendu'],
+      'loué':     ['biens-badge-vendu',   'Loué'],
+    };
+    const [badgeCls, badgeLbl] = badgeMap[b.statut] || ['biens-badge-louer', b.statut || '—'];
+    const badge = `<span class="biens-badge ${badgeCls}">${badgeLbl}</span>`;
+    return `<tr>
+      <td style="font-weight:500;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(b.titre||'')}</td>
+      <td style="text-transform:capitalize;">${esc(b.type||'')}</td>
+      <td style="white-space:nowrap;">${prix}</td>
+      <td>${sup}</td>
+      <td style="color:rgba(255,255,255,.5);font-size:.8rem;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(b.localisation||'')}</td>
+      <td>${badge}</td>
+      <td>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-cms btn-preview btn-sm" onclick="openBienModal(${b.id})">Modifier</button>
+          <button class="btn-cms btn-danger btn-sm" onclick="deleteBien(${b.id})">Suppr.</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+document.getElementById('biens-search').addEventListener('input', filterBiens);
+document.getElementById('biens-filter-statut').addEventListener('change', filterBiens);
+document.getElementById('biens-filter-type').addEventListener('change', filterBiens);
+document.getElementById('btn-add-bien').addEventListener('click', () => openBienModal(null));
+
+let _bienImageFile = null; // fichier image sélectionné pour le bien courant
+
+function openBienModal(id) {
+  const b = id ? allBiens.find(x => x.id === id) : null;
+  document.getElementById('modal-bien-title').textContent = b ? 'Modifier le bien' : 'Ajouter un bien';
+  document.getElementById('bien-id').value           = id || '';
+  document.getElementById('bien-titre').value        = b?.titre || '';
+  document.getElementById('bien-type').value         = b?.type || 'villa';
+  document.getElementById('bien-prix').value         = b?.prix || '';
+  document.getElementById('bien-superficie').value   = b?.superficie || '';
+  document.getElementById('bien-localisation').value = b?.localisation || '';
+  document.getElementById('bien-statut').value       = b?.statut || 'à vendre';
+  document.getElementById('bien-description').value  = b?.description || '';
+  _bienImageFile = null;
+  document.getElementById('bien-image-name').textContent = '';
+  const prev = document.getElementById('preview-bien');
+  if (b?.image) { prev.src = b.image; prev.style.display = 'block'; }
+  else           { prev.src = ''; prev.style.display = 'none'; }
+  const mbel = document.getElementById('modal-bien');
+  mbel.classList.add('open');
+  mbel.removeAttribute('aria-hidden');
+}
+function closeBienModal() {
+  const mbel = document.getElementById('modal-bien');
+  mbel.classList.remove('open');
+  mbel.setAttribute('aria-hidden', 'true');
+  _bienImageFile = null;
+}
+
+/* Drag & drop zone pour l'image du bien */
+(function setupBienDrop() {
+  document.addEventListener('DOMContentLoaded', () => {
+    const zone = document.getElementById('drop-bien');
+    if (!zone) return;
+    zone.addEventListener('click', () => {
+      const inp = document.createElement('input');
+      inp.type = 'file'; inp.accept = 'image/jpeg,image/png,image/webp';
+      inp.onchange = e => selectBienImage(e.target.files[0]);
+      inp.click();
+    });
+    zone.addEventListener('dragover',  e => { e.preventDefault(); zone.classList.add('drag-over'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+    zone.addEventListener('drop', e => {
+      e.preventDefault(); zone.classList.remove('drag-over');
+      selectBienImage(e.dataTransfer.files[0]);
+    });
+  });
+})();
+
+function selectBienImage(file) {
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { showToast('Seules les images sont acceptées', 'error'); return; }
+  if (file.size > 5 * 1024 * 1024) { showToast('Image trop lourde (max 5 Mo)', 'error'); return; }
+  _bienImageFile = file;
+  document.getElementById('bien-image-name').textContent = file.name + ' (' + (file.size / 1024).toFixed(0) + ' Ko)';
+  const prev = document.getElementById('preview-bien');
+  prev.src = URL.createObjectURL(file);
+  prev.style.display = 'block';
+}
+
+async function saveBien() {
+  const id    = document.getElementById('bien-id').value;
+  const titre = document.getElementById('bien-titre').value.trim();
+  const prix  = document.getElementById('bien-prix').value;
+  const localisation = document.getElementById('bien-localisation').value.trim();
+  if (!titre || !prix || !localisation) { showToast('Titre, prix et localisation sont requis', 'error'); return; }
+
+  const btn = document.getElementById('btn-save-bien');
+  btn.disabled = true; btn.textContent = 'Enregistrement…';
+
+  /* Toujours envoyer en FormData pour que multer traite correctement le statut ET l'image */
+  const fd = new FormData();
+  fd.append('titre',       titre);
+  fd.append('type',        document.getElementById('bien-type').value);
+  fd.append('prix',        prix);
+  fd.append('superficie',  document.getElementById('bien-superficie').value || '');
+  fd.append('localisation', localisation);
+  fd.append('statut',      document.getElementById('bien-statut').value);
+  fd.append('description', document.getElementById('bien-description').value.trim());
+  if (_bienImageFile) fd.append('image', _bienImageFile);
+
+  try {
+    if (id) {
+      const res = await Api.putForm('/api/biens/' + id, fd);
+      const idx = allBiens.findIndex(b => b.id === Number(id));
+      if (idx !== -1) {
+        allBiens[idx] = {
+          ...allBiens[idx],
+          titre, type: fd.get('type'), prix: Number(prix),
+          superficie: Number(fd.get('superficie')) || null,
+          localisation, statut: fd.get('statut'),
+          description: fd.get('description'),
+          ...(res.data?.image ? { image: res.data.image } : {})
+        };
+      }
+    } else {
+      const res = await Api.postForm('/api/biens', fd);
+      const newId = res.data?.id || res.id;
+      if (newId) allBiens.unshift({
+        id: newId, titre, type: fd.get('type'), prix: Number(prix),
+        superficie: Number(fd.get('superficie')) || null,
+        localisation, statut: fd.get('statut'),
+        description: fd.get('description'), image: null
+      });
+    }
+    closeBienModal();
+    filterBiens();
+    showToast('Bien enregistré avec succès', 'success');
+  } catch (err) {
+    showToast('Erreur : ' + (err.message || 'Impossible de sauvegarder'), 'error');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Enregistrer';
+  }
+}
+
+async function deleteBien(id) {
+  if (!confirm('Supprimer ce bien définitivement ?')) return;
+  try {
+    await Api.delete('/api/biens/' + id);
+    allBiens = allBiens.filter(b => b.id !== id);
+    filterBiens();
+    showToast('Bien supprimé', 'success');
+  } catch { showToast('Erreur lors de la suppression', 'error'); }
+}
+
+/* ═══════════════════════════════════════════════════════
+   MEDIA
+═══════════════════════════════════════════════════════ */
+async function loadMedia() {
+  const grid = document.getElementById('media-grid');
+  try {
+    const res  = await Api.get('/api/settings/media');
+    const list = res.data || [];
+    if (!list.length) {
+      grid.innerHTML = '<div style="color:rgba(255,255,255,.3);font-size:.8rem;padding:12px;">Aucune image uploadée.</div>';
+      return;
+    }
+    grid.innerHTML = list.map(f => `
+      <div class="media-item">
+        <img src="${f.url}" alt="${esc(f.name)}" loading="lazy" />
+        <div class="media-overlay">
+          <button class="btn-cms btn-preview btn-sm" onclick="useMedia('${f.url}')" style="font-size:.7rem;padding:4px 8px;">Utiliser</button>
+          <button class="btn-cms btn-danger btn-sm" onclick="deleteMedia('${esc(f.name)}')" style="font-size:.7rem;padding:4px 8px;">✕ Suppr.</button>
+        </div>
+      </div>`).join('');
+  } catch { grid.innerHTML = '<div style="color:rgba(255,255,255,.3);font-size:.8rem;padding:12px;">Erreur de chargement</div>'; }
+}
+
+function useMedia(url) {
+  const field = prompt("Dans quel champ utiliser cette image ?\nhero.image  /  logo.url", 'hero.image');
+  if (!field) return;
+  const input = document.querySelector(`[data-key="${field}"]`);
+  if (input) {
+    input.value = url;
+    setDraft(field, url);
+    refreshImgPreview('f-logo-url', 'preview-logo');
+    refreshImgPreview('f-hero-image', 'preview-hero');
+    showToast('Image appliquée en brouillon', 'success');
+  } else {
+    showToast('Clé non reconnue : ' + field, 'error');
+  }
+}
+
+async function deleteMedia(filename) {
+  if (!confirm('Supprimer cette image définitivement ?')) return;
+  try {
+    await Api.delete('/api/settings/media', { filename });
+    loadMedia();
+    showToast('Image supprimée', 'success');
+  } catch { showToast('Erreur lors de la suppression', 'error'); }
+}
+
+document.getElementById('btn-refresh-media').addEventListener('click', loadMedia);
+
+/* ═══════════════════════════════════════════════════════
+   IMAGE UPLOAD (drag & drop + click)
+═══════════════════════════════════════════════════════ */
+function setupDropZone(zoneId, key, inputId, previewId) {
+  const zone = document.getElementById(zoneId);
+  if (!zone) return;
+
+  zone.addEventListener('click', () => {
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'image/*';
+    inp.onchange = e => { const f = e.target.files[0]; if (f) uploadFile(f, key, inputId, previewId); };
+    inp.click();
+  });
+
+  zone.addEventListener('dragover',  e => { e.preventDefault(); zone.classList.add('drag-over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault(); zone.classList.remove('drag-over');
+    const f = e.dataTransfer.files[0]; if (f) uploadFile(f, key, inputId, previewId);
+  });
+}
+
+async function uploadFile(file, key, inputId, previewId) {
+  if (!file.type.startsWith('image/')) { showToast('Seules les images sont acceptées', 'error'); return; }
+  const fd = new FormData();
+  fd.append('image', file);
+  fd.append('cle', key);
+  showToast('Upload en cours…', 'info');
+  try {
+    const data = await Api.postForm('/api/settings/media', fd);
+    if (!data.success) throw new Error(data.message || 'Erreur serveur');
+    const url = data.data.url;
+    const input = document.getElementById(inputId);
+    if (input) input.value = url;
+    setDraft(key, url);
+    refreshImgPreview(inputId, previewId);
+    loadMedia();
+    showToast('Image uploadée avec succès', 'success');
+  } catch (e) { showToast('Erreur upload : ' + e.message, 'error'); }
+}
+
+/* ═══════════════════════════════════════════════════════
+   EXPORT / IMPORT / RESET
+═══════════════════════════════════════════════════════ */
+document.getElementById('btn-export').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(publishedState, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'teranga-cms-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  showToast('Paramètres exportés', 'success');
+});
+
+document.getElementById('input-import').addEventListener('change', async e => {
+  const file = e.target.files[0]; if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (typeof data !== 'object' || Array.isArray(data)) throw new Error('Format invalide');
+    if (!confirm('Importer et publier ces paramètres ? Les réglages actuels seront remplacés.')) return;
+    await Api.put('/api/settings', data);
+    Object.assign(publishedState, data);
+    clearDraft();
+    populateForms(publishedState);
+    showToast('Paramètres importés et publiés', 'success');
+  } catch (err) { showToast('Erreur importation : ' + err.message, 'error'); }
+  e.target.value = '';
+});
+
+document.getElementById('btn-clear-draft').addEventListener('click', () => {
+  if (!Object.keys(draftState).length) { showToast('Aucun brouillon à effacer', 'info'); return; }
+  if (!confirm('Effacer toutes les modifications non publiées ?')) return;
+  clearDraft();
+  populateForms(publishedState);
+  showToast('Brouillon effacé', 'info');
+});
+
+document.getElementById('btn-reset-defaults').addEventListener('click', async () => {
+  if (!confirm('Réinitialiser TOUS les paramètres aux valeurs par défaut ?\nCette action est irréversible.')) return;
+  const defaults = {
+    'hero.titre': 'Trouvez votre bien idéal au Sénégal',
+    'hero.sous_titre': "Des biens d'exception sélectionnés pour vous",
+    'cta.titre': 'Prêt à trouver votre bien idéal ?',
+    'cta.sous_titre': "Notre équipe d'experts est disponible pour vous accompagner.",
+    'agence.nom': 'Teranga Immo', 'agence.telephone': '+221 77 000 00 00',
+    'agence.email': 'contact@teranga-immo.sn', 'agence.adresse': 'Dakar, Sénégal',
+    'agence.description': "Votre partenaire immobilier de confiance au Sénégal depuis 2010.",
+    'stats.biens': '500+', 'stats.clients': '1 200+', 'stats.annees': '14', 'stats.villes': '8',
+    'couleur.accent': '#B08D57', 'couleur.fond': '#FAFAF8', 'couleur.texte': '#1C1C1C',
+    'typo.heading': 'Playfair Display', 'typo.body': 'Inter',
+    'bg.stats': '#1C1C1C', 'bg.vedette': '#FAFAF8', 'bg.avantages': '#F5F3EE',
+    'bg.temoignages': '#FFFFFF', 'bg.cta': '#2D2D2D',
+    'section.stats.visible': 'true', 'section.vedette.visible': 'true',
+    'section.avantages.visible': 'true', 'section.temoignages.visible': 'true', 'section.cta.visible': 'true',
+    'logo.url': '', 'hero.image': '',
+    'hero.gradient': 'linear-gradient(135deg, #1a1a2e 0%, #16213e 40%, #0f3460 100%)',
+  };
+  try {
+    await Api.put('/api/settings', defaults);
+    Object.assign(publishedState, defaults);
+    clearDraft();
+    populateForms(publishedState);
+    showToast('Paramètres réinitialisés aux valeurs par défaut', 'success');
+  } catch { showToast('Erreur lors de la réinitialisation', 'error'); }
+});
+
+/* ═══════════════════════════════════════════════════════
+   TAB NAVIGATION
+═══════════════════════════════════════════════════════ */
+const tabTitles = {
+  textes:'Textes du site', visuels:'Visuels & images', style:'Style & apparence',
+  temoignages:'Témoignages clients', sections:'Sections visibles',
+  biens:'Gestion des biens', parametres:'Paramètres avancés',
+};
+document.querySelectorAll('.cms-nav a[data-tab]').forEach(link => {
+  link.addEventListener('click', e => {
+    e.preventDefault();
+    const tab = link.dataset.tab;
+    document.querySelectorAll('.cms-nav a').forEach(a => a.classList.remove('active'));
+    link.classList.add('active');
+    document.querySelectorAll('.cms-section').forEach(s => s.classList.remove('active'));
+    document.getElementById('tab-' + tab)?.classList.add('active');
+    document.getElementById('topbar-title').textContent = tabTitles[tab] || 'CMS';
+    if (tab === 'biens') loadBiens();
+    if (tab === 'visuels') loadMedia();
+  });
+});
+
+/* ═══════════════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════════════ */
+let _toastTimer;
+function showToast(msg, type) {
+  type = type || 'info';
+  const toast  = document.getElementById('cms-toast');
+  const colors = { success:'#22c55e', error:'#ef4444', info:'#B08D57' };
+  toast.style.display     = 'flex';
+  toast.style.borderColor = (colors[type] || colors.info) + '44';
+  toast.innerHTML = `<span style="width:8px;height:8px;background:${colors[type]||colors.info};border-radius:50%;flex-shrink:0;"></span>${esc(msg)}`;
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 3500);
+}
+
+/* ═══════════════════════════════════════════════════════
+   UTILS
+═══════════════════════════════════════════════════════ */
+function esc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ═══════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', async () => {
+  Auth.requireAuth('admin');
+
+  document.querySelectorAll('#btn-logout').forEach(b => b.addEventListener('click', () => Auth.logout()));
+
+  try {
+    const res = await Api.get('/api/settings');
+    publishedState = res.data || {};
+  } catch { publishedState = {}; }
+
+  draftState = loadDraft();
+
+  populateForms({ ...publishedState, ...draftState });
+  wireFields();
+  updateDraftUI();
+
+  setupDropZone('drop-logo',    'logo.url',      'f-logo-url',      'preview-logo');
+  setupDropZone('drop-hero',    'hero.image',    'f-hero-image',    'preview-hero');
+  setupDropZone('drop-apropos', 'apropos.image', 'f-apropos-image', 'preview-apropos');
+
+  loadHistory();
+});
+
+/* ═══════════════════════════════════════════════════════
+   HISTORIQUE CMS
+═══════════════════════════════════════════════════════ */
+async function loadHistory() {
+  const container = document.getElementById('history-list');
+  try {
+    const res = await Api.get('/api/settings/history');
+    const items = res.data || [];
+    if (!items.length) {
+      container.innerHTML = '<p style="text-align:center;padding:12px 0;color:var(--text-secondary);">Aucune publication pour l\'instant.</p>';
+      return;
+    }
+    container.innerHTML = items.map(function(h) {
+      const date = new Date(h.date_modification);
+      const dateStr = date.toLocaleDateString('fr-FR', { day:'2-digit', month:'short', year:'numeric' });
+      const timeStr = date.toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' });
+      const champs = h.champs_modifies.split(',').slice(0, 3).map(c => c.trim());
+      const more   = h.nb_modifications > 3 ? ` +${h.nb_modifications - 3}` : '';
+      return `<div style="display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--border-color,rgba(255,255,255,0.06));">
+        <div style="width:30px;height:30px;background:rgba(176,141,87,0.12);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#B08D57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-weight:500;color:var(--text-primary,#F0EDE8);font-size:0.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+            ${esc(h.admin_nom)}
+          </div>
+          <div style="font-size:0.76rem;color:var(--text-secondary,#9B9B9B);margin:2px 0;">
+            ${champs.map(c => `<span style="display:inline-block;background:rgba(176,141,87,0.1);color:#B08D57;border-radius:3px;padding:0 5px;margin-right:3px;font-size:0.7rem;">${esc(c)}</span>`).join('')}${more ? `<span style="color:#9B9B9B;font-size:0.73rem;">${esc(more)} de plus</span>` : ''}
+          </div>
+          <div style="font-size:0.74rem;color:var(--text-secondary,#9B9B9B);">${dateStr} à ${timeStr}</div>
+        </div>
+      </div>`;
+    }).join('');
+  } catch (e) {
+    container.innerHTML = '<p style="text-align:center;padding:12px 0;color:#ef4444;">Impossible de charger l\'historique.</p>';
+  }
+}
+</script>
+<script src="/js/admin-ui.js"></script>
+</body>
+</html>

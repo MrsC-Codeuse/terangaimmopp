@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mon profil — Teranga Immo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="client.css" />
+</head>
+<body>
+
+  <!-- Topnav -->
+  <nav class="client-nav">
+    <a href="/index.html" class="client-nav__logo">
+      Teranga<span>Immo</span>
+    </a>
+    <div class="client-nav__links">
+      <a href="dashboard.html" class="client-nav__link" id="nav-dashboard">Dashboard</a>
+      <a href="reservations.html" class="client-nav__link" id="nav-reservations">Mes réservations</a>
+      <a href="favoris.html" class="client-nav__link" id="nav-favoris">Mes favoris</a>
+      <a href="messages.html" class="client-nav__link" id="nav-messages">Mes messages</a>
+      <a href="profil.html" class="client-nav__link" id="nav-profil">Mon profil</a>
+    </div>
+    <div class="client-nav__user">
+      <div style="position:relative;display:inline-block;">
+        <button id="btn-notif" style="background:none;border:none;cursor:pointer;padding:0.3rem;color:var(--text-2);position:relative;" title="Notifications">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span id="notif-badge" style="display:none;position:absolute;top:-2px;right:-2px;background:#ef4444;color:#fff;border-radius:999px;font-size:0.62rem;font-weight:700;min-width:16px;height:16px;line-height:16px;text-align:center;padding:0 3px;"></span>
+        </button>
+        <!-- Dropdown notifications -->
+        <div id="notif-dropdown" style="display:none;position:absolute;right:0;top:calc(100% + 8px);width:320px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,0.5);z-index:100;max-height:400px;overflow-y:auto;">
+          <div style="padding:0.85rem 1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-weight:700;font-size:0.9rem;color:var(--text);">Notifications</span>
+            <button id="btn-marquer-lues" style="font-size:0.75rem;color:var(--gold);background:none;border:none;cursor:pointer;">Tout marquer lu</button>
+          </div>
+          <div id="notif-list" style="padding:0.5rem 0;">
+            <div style="padding:1.5rem;text-align:center;color:var(--text-3);font-size:0.85rem;">Chargement…</div>
+          </div>
+        </div>
+      </div>
+      <span id="nav-prenom">—</span>
+      <button class="btn btn-secondary" id="btn-logout" style="padding:0.4rem 0.9rem;font-size:0.8rem;">Déconnexion</button>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="client-main">
+
+    <h1 class="client-page-title">Mon profil</h1>
+    <p class="client-page-sub">Gérez vos informations personnelles.</p>
+
+    <!-- Profil card -->
+    <div class="profil-card">
+      <form id="profil-form">
+        <div class="profil-grid">
+
+          <div class="field-group">
+            <label class="field-label" for="input-nom">Nom</label>
+            <input class="field-input" type="text" id="input-nom" name="nom" placeholder="Votre nom" autocomplete="family-name" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="input-prenom">Prénom</label>
+            <input class="field-input" type="text" id="input-prenom" name="prenom" placeholder="Votre prénom" autocomplete="given-name" />
+          </div>
+
+          <div class="field-group field-full">
+            <label class="field-label" for="input-email">Email <span style="font-size:0.78rem;color:#9ca3af;font-weight:400;">(non modifiable)</span></label>
+            <input class="field-input" type="email" id="input-email" name="email" placeholder="—" disabled style="opacity:0.6;cursor:not-allowed;" />
+          </div>
+
+          <div class="field-group field-full">
+            <label class="field-label" for="input-telephone">Téléphone</label>
+            <input class="field-input" type="tel" id="input-telephone" name="telephone" placeholder="+221 77 000 00 00" autocomplete="tel" />
+          </div>
+
+        </div>
+
+        <div style="margin-top:1.5rem;">
+          <button type="submit" class="btn btn-primary" id="btn-save">
+            Enregistrer les modifications
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Sécurité -->
+    <div class="section-title" style="margin-top:2.5rem;">
+      <span>Sécurité</span>
+    </div>
+
+    <div class="profil-card">
+      <form id="password-form">
+        <div class="profil-grid">
+          <div class="field-group field-full">
+            <label class="field-label" for="input-current-pwd">Mot de passe actuel</label>
+            <input class="field-input" type="password" id="input-current-pwd" placeholder="••••••••" autocomplete="current-password" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="input-new-pwd">Nouveau mot de passe</label>
+            <input class="field-input" type="password" id="input-new-pwd" placeholder="8 caractères minimum" autocomplete="new-password" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="input-confirm-pwd">Confirmer le nouveau mot de passe</label>
+            <input class="field-input" type="password" id="input-confirm-pwd" placeholder="••••••••" autocomplete="new-password" />
+          </div>
+        </div>
+        <div style="margin-top:1.5rem;">
+          <button type="submit" class="btn btn-primary" id="btn-save-pwd">Changer le mot de passe</button>
+        </div>
+      </form>
+    </div>
+
+  </main>
+
+  <script src="/js/utils.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      Auth.requireAuth('client');
+
+      // Active nav
+      document.getElementById('nav-profil').classList.add('active');
+
+      // Logout
+      document.getElementById('btn-logout').addEventListener('click', () => {
+        Auth.logout();
+      });
+
+      /* ── Pré-remplir le formulaire ── */
+      try {
+        const res = await Api.get('/api/auth/me');
+        const user = res.data || {};
+
+        document.getElementById('nav-prenom').textContent = user.prenom || user.nom || 'Client';
+        document.getElementById('input-nom').value = user.nom || '';
+        document.getElementById('input-prenom').value = user.prenom || '';
+        document.getElementById('input-email').value = user.email || '';
+        document.getElementById('input-telephone').value = user.telephone || '';
+
+      } catch (err) {
+        console.error('Erreur chargement profil:', err);
+        if (window.Utils) Utils.showToast('Impossible de charger votre profil.', 'error');
+      }
+
+      /* ── Sauvegarde ── */
+      document.getElementById('profil-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const btn = document.getElementById('btn-save');
+        btn.disabled = true;
+        btn.textContent = 'Enregistrement…';
+
+        const payload = {
+          nom: document.getElementById('input-nom').value.trim(),
+          prenom: document.getElementById('input-prenom').value.trim(),
+          telephone: document.getElementById('input-telephone').value.trim(),
+        };
+
+        try {
+          await Api.put('/api/auth/me', payload);
+
+          // Met à jour le sessionStorage pour cohérence sur les autres pages
+          const currentUser = Auth.getUser() || {};
+          sessionStorage.setItem(Auth._SESSION_KEY, JSON.stringify({ ...currentUser, nom: payload.nom, prenom: payload.prenom }));
+
+          // Met à jour le prénom dans la nav
+          document.getElementById('nav-prenom').textContent = payload.prenom || payload.nom || 'Client';
+
+          if (window.Utils) Utils.showToast('Profil mis à jour avec succès.', 'success');
+          else alert('Profil mis à jour avec succès.');
+
+        } catch (err) {
+          console.error('Erreur sauvegarde profil:', err);
+          if (window.Utils) Utils.showToast('Erreur lors de la mise à jour.', 'error');
+          else alert('Erreur lors de la mise à jour.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Enregistrer les modifications';
+        }
+      });
+    });
+
+      /* ── Changement de mot de passe ── */
+      document.getElementById('password-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const currentPassword = document.getElementById('input-current-pwd').value;
+        const newPassword     = document.getElementById('input-new-pwd').value;
+        const confirmPassword = document.getElementById('input-confirm-pwd').value;
+
+        if (newPassword !== confirmPassword) {
+          Utils.showToast('Les mots de passe ne correspondent pas.', 'error'); return;
+        }
+        if (newPassword.length < 8) {
+          Utils.showToast('Le nouveau mot de passe doit contenir au moins 8 caractères.', 'error'); return;
+        }
+
+        const btn = document.getElementById('btn-save-pwd');
+        btn.disabled = true; btn.textContent = 'Enregistrement…';
+        try {
+          await Api.put('/api/auth/me/password', { currentPassword, newPassword });
+          Utils.showToast('Mot de passe modifié avec succès.', 'success');
+          document.getElementById('password-form').reset();
+        } catch (err) {
+          Utils.showToast(err.message || 'Erreur lors du changement de mot de passe.', 'error');
+        } finally {
+          btn.disabled = false; btn.textContent = 'Changer le mot de passe';
+        }
+      });
+
+    // ── Helpers ──
+    function escHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    // ── Notifications ──
+    async function loadNotifications() {
+      try {
+        const res = await Api.get('/api/notifications');
+        const badge = document.getElementById('notif-badge');
+        const list = document.getElementById('notif-list');
+        if (res.non_lues > 0) {
+          badge.style.display = 'block';
+          badge.textContent = res.non_lues > 9 ? '9+' : res.non_lues;
+        } else {
+          badge.style.display = 'none';
+        }
+        if (!res.data.length) {
+          list.innerHTML = '<div style="padding:1.5rem;text-align:center;color:var(--text-3);font-size:0.85rem;">Aucune notification</div>';
+        } else {
+          list.innerHTML = res.data.map(n => `
+            <div style="padding:0.75rem 1rem;border-bottom:1px solid var(--border);cursor:pointer;${n.lu ? 'opacity:0.6;' : 'background:rgba(176,141,87,0.08);'}"
+                 onclick="marquerLue(${n.id}, this)">
+              <div style="font-size:0.85rem;font-weight:${n.lu ? '400' : '600'};color:var(--text);">${escHtml(n.titre)}</div>
+              <div style="font-size:0.78rem;color:var(--text-3);margin-top:2px;">${escHtml(n.message || '')}</div>
+            </div>
+          `).join('');
+        }
+      } catch(e) { /* silencieux */ }
+    }
+
+    function marquerLue(id, el) {
+      Api.put('/api/notifications/' + id + '/lu', {}).catch(() => {});
+      el.style.background = '';
+      el.style.opacity = '0.6';
+      el.querySelector('div').style.fontWeight = '400';
+      const badge = document.getElementById('notif-badge');
+      const current = parseInt(badge.textContent) || 0;
+      if (current > 1) badge.textContent = current - 1;
+      else badge.style.display = 'none';
+    }
+
+    document.getElementById('btn-notif').addEventListener('click', function(e) {
+      e.stopPropagation();
+      const dd = document.getElementById('notif-dropdown');
+      dd.style.display = dd.style.display === 'none' ? 'block' : 'none';
+    });
+
+    document.addEventListener('click', () => {
+      const dd = document.getElementById('notif-dropdown');
+      if (dd) dd.style.display = 'none';
+    });
+
+    document.getElementById('btn-marquer-lues').addEventListener('click', async function(e) {
+      e.stopPropagation();
+      await Api.put('/api/notifications/lire-tout', {}).catch(() => {});
+      document.getElementById('notif-badge').style.display = 'none';
+      document.querySelectorAll('#notif-list > div').forEach(el => {
+        el.style.background = '';
+        el.style.opacity = '0.6';
+      });
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadNotifications();
+    });
+  </script>
+</body>
+</html>

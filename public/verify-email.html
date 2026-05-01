@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Confirmation d'email — Teranga Immo</title>
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    .verify-state { display: none; }
+    .verify-state.active { display: block; }
+
+    .verify-spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid rgba(200, 169, 110, 0.25);
+      border-top-color: #B08D57;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 1.25rem;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .verify-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      display: block;
+      text-align: center;
+    }
+
+    .verify-message {
+      text-align: center;
+      color: var(--text-secondary, #64748b);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin-bottom: 1.75rem;
+    }
+
+    .verify-message strong {
+      display: block;
+      font-size: 1.1rem;
+      color: var(--text-primary, #1a1a2e);
+      margin-bottom: 0.4rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="auth-page">
+
+    <!-- Logo -->
+    <a href="/index.html" class="auth-logo">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/>
+        <path d="M9 21V12h6v9"/>
+      </svg>
+      Teranga <span>Immo</span>
+    </a>
+
+    <!-- Card -->
+    <div class="auth-card" style="max-width: 440px; text-align: center;">
+
+      <!-- État : chargement -->
+      <div class="verify-state active" id="state-loading">
+        <div class="verify-spinner"></div>
+        <p class="verify-message">Vérification en cours…</p>
+      </div>
+
+      <!-- État : succès -->
+      <div class="verify-state" id="state-success">
+        <span class="verify-icon">✅</span>
+        <div class="verify-message">
+          <strong>Email confirmé !</strong>
+          Votre adresse email a bien été vérifiée. Vous pouvez maintenant vous connecter à votre espace client.
+        </div>
+        <a href="/login.html" class="btn btn--primary btn-primary" style="display:inline-block;padding:12px 28px;font-size:0.95rem;">
+          Se connecter
+        </a>
+      </div>
+
+      <!-- État : erreur -->
+      <div class="verify-state" id="state-error">
+        <span class="verify-icon">❌</span>
+        <div class="verify-message">
+          <strong>Lien invalide ou expiré</strong>
+          Ce lien de confirmation n'est plus valide. Il a peut-être déjà été utilisé ou a expiré (validité 24h).
+        </div>
+        <a href="/index.html" class="btn btn-secondary" style="display:inline-block;padding:12px 28px;font-size:0.95rem;">
+          Retour à l'accueil
+        </a>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    function showState(id) {
+      document.querySelectorAll('.verify-state').forEach(function(el) {
+        el.classList.remove('active');
+      });
+      var el = document.getElementById(id);
+      if (el) el.classList.add('active');
+    }
+
+    (async function() {
+      var params = new URLSearchParams(window.location.search);
+      var token = params.get('token');
+
+      if (!token) {
+        showState('state-error');
+        return;
+      }
+
+      try {
+        var res = await fetch('/api/auth/verify-email?token=' + encodeURIComponent(token));
+        var data = await res.json();
+        if (data.success) {
+          showState('state-success');
+        } else {
+          showState('state-error');
+        }
+      } catch (err) {
+        showState('state-error');
+      }
+    })();
+  </script>
+
+</body>
+</html>

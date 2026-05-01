@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Teranga Immo Admin</title>
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/admin/admin.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div class="admin-layout">
+
+  <!-- ══════════════ SIDEBAR ══════════════ -->
+  <aside class="sidebar">
+    <a href="/admin/dashboard.html" class="sidebar-logo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+      Teranga <span>Admin</span>
+    </a>
+
+    <nav class="sidebar-nav">
+      <a href="/admin/dashboard.html" id="nav-dashboard">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+          <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+        </svg>
+        Dashboard
+      </a>
+      <a href="/admin/biens.html" id="nav-biens">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        Biens
+      </a>
+      <a href="/admin/reservations.html" id="nav-reservations">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        Réservations
+      </a>
+      <a href="/admin/clients.html" id="nav-clients">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        Clients
+      </a>
+      <a href="/admin/messages.html">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Messages
+      </a>
+      <a href="/admin/contacts.html">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        Formulaire contact
+      </a>
+      <a href="/admin/cms.html" id="nav-cms">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+        </svg>
+        CMS
+      </a>
+      <a href="/admin/users.html">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Utilisateurs
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="btn btn-secondary" style="width:100%;" id="btn-logout">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        Déconnexion
+      </button>
+    </div>
+  </aside>
+
+  <!-- ══════════════ MAIN ══════════════ -->
+  <main class="admin-main">
+
+    <!-- Top bar -->
+    <div class="admin-topbar">
+      <h1>Tableau de bord</h1>
+      <div class="admin-topbar-right">
+        <span class="admin-user-info">Bonjour, <strong id="admin-name">—</strong></span>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card" style="cursor:pointer;" onclick="window.location='/admin/biens.html'">
+        <div class="stat-card__icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          </svg>
+        </div>
+        <span class="stat-card__value" id="stat-total-biens">—</span>
+        <span class="stat-card__label">Total biens</span>
+      </div>
+      <div class="stat-card" style="cursor:pointer;" onclick="window.location='/admin/biens.html?statut=%C3%A0+vendre'">
+        <div class="stat-card__icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+        </div>
+        <span class="stat-card__value" id="stat-a-vendre">—</span>
+        <span class="stat-card__label">À vendre</span>
+      </div>
+      <div class="stat-card" style="cursor:pointer;" onclick="window.location='/admin/reservations.html'">
+        <div class="stat-card__icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+        </div>
+        <span class="stat-card__value" id="stat-reservations">—</span>
+        <span class="stat-card__label">Réservations en attente</span>
+      </div>
+      <div class="stat-card" style="cursor:pointer;" onclick="window.location='/admin/clients.html'">
+        <div class="stat-card__icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+          </svg>
+        </div>
+        <span class="stat-card__value" id="stat-clients">—</span>
+        <span class="stat-card__label">Clients inscrits</span>
+      </div>
+      <div class="stat-card" style="cursor:pointer;" onclick="window.location='/admin/messages.html'">
+        <div class="stat-card__icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+        </div>
+        <span class="stat-card__value" id="stat-messages-nonlus">—</span>
+        <span class="stat-card__label">Messages non lus</span>
+      </div>
+    </div>
+
+    <!-- Graphiques -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:1.5rem;">
+
+      <!-- Graphique réservations par mois -->
+      <div class="stat-card" style="padding:1.25rem;">
+        <div class="stat-card__label" style="margin-bottom:1rem;">Réservations — 12 derniers mois</div>
+        <div style="position:relative;height:200px;">
+          <canvas id="chart-reservations"></canvas>
+        </div>
+      </div>
+
+      <!-- Graphique biens par type -->
+      <div class="stat-card" style="padding:1.25rem;">
+        <div class="stat-card__label" style="margin-bottom:1rem;">Biens par type</div>
+        <div style="position:relative;height:200px;">
+          <canvas id="chart-types"></canvas>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Dernières réservations -->
+    <div class="table-container">
+      <div class="table-header">
+        <span class="table-title">Dernières réservations</span>
+        <a href="/admin/reservations.html" class="btn btn-secondary" style="font-size:0.8rem; padding:0.4rem 0.9rem;">Voir tout</a>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>Bien</th>
+            <th>Type</th>
+            <th>Statut</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-reservations">
+          <tr><td colspan="5" class="table-empty">Chargement…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Biens récents -->
+    <div class="table-container">
+      <div class="table-header">
+        <span class="table-title">Biens récents</span>
+        <a href="/admin/biens.html" class="btn btn-secondary" style="font-size:0.8rem; padding:0.4rem 0.9rem;">Voir tout</a>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Image</th>
+            <th>Titre</th>
+            <th>Localisation</th>
+            <th>Prix</th>
+            <th>Statut</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-biens">
+          <tr><td colspan="5" class="table-empty">Chargement…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+</div>
+
+<!-- ══════════════ JS ══════════════ -->
+<script src="/js/utils.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/auth.js"></script>
+<script>
+  // ── Lien actif sidebar ──
+  (function setActiveNav() {
+    const path = window.location.pathname;
+    document.querySelectorAll('.sidebar-nav a').forEach(function(a) {
+      if (a.getAttribute('href') === path) a.classList.add('active');
+    });
+    // Fallback explicite pour le dashboard
+    if (path.includes('dashboard')) {
+      document.getElementById('nav-dashboard').classList.add('active');
+    }
+  })();
+
+  // ── Init ──
+  document.addEventListener('DOMContentLoaded', async function () {
+
+    // Vérification admin obligatoire
+    Auth.requireAuth('admin');
+
+    // Affichage du prénom admin
+    const user = Auth.getUser();
+    if (user && user.prenom) {
+      document.getElementById('admin-name').textContent = user.prenom;
+    }
+
+    // Déconnexion
+    document.getElementById('btn-logout').addEventListener('click', async function () {
+      await Auth.logout();
+    });
+
+    // Chargement des données
+    await fetchStats();
+  });
+
+  // ── Fetch stats & tableaux ──
+  async function fetchStats() {
+    try {
+      const [resBiens, resResa, resUsers, resMsgs] = await Promise.all([
+        Api.get('/api/biens?all=1'),
+        Api.get('/api/reservations'),
+        Api.get('/api/users'),
+        Api.get('/api/messages').catch(() => ({ data: [] }))
+      ]);
+
+      const biens        = resBiens.data  || [];
+      const reservations = resResa.data   || [];
+      const users        = resUsers.data  || [];
+      const messages     = resMsgs.data   || [];
+
+      // Calcul des stats
+      const totalBiens    = biens.length;
+      const aVendre       = biens.filter(function(b) { return b.statut === 'à vendre'; }).length;
+      const enAttente     = reservations.filter(function(r) { return r.statut === 'en attente'; }).length;
+      const clients       = users.filter(function(u) { return u.role === 'client'; }).length;
+
+      const nonLusMsgs = messages.reduce((s, m) => s + (m.non_lus || 0), 0);
+
+      document.getElementById('stat-total-biens').textContent  = totalBiens;
+      document.getElementById('stat-a-vendre').textContent     = aVendre;
+      document.getElementById('stat-reservations').textContent = enAttente;
+      document.getElementById('stat-clients').textContent      = clients;
+      document.getElementById('stat-messages-nonlus').textContent = nonLusMsgs;
+      if (nonLusMsgs > 0) document.getElementById('stat-messages-nonlus').style.color = '#ef4444';
+
+      // 5 dernières réservations (tri par date décroissant)
+      const lastResa = reservations
+        .slice()
+        .sort(function(a, b) { return new Date(b.date_creation) - new Date(a.date_creation); })
+        .slice(0, 5);
+
+      renderReservations(lastResa);
+
+      // 4 derniers biens
+      const lastBiens = biens
+        .slice()
+        .sort(function(a, b) { return new Date(b.date_ajout) - new Date(a.date_ajout); })
+        .slice(0, 4);
+
+      renderBiens(lastBiens);
+
+    } catch (err) {
+      console.error('Erreur fetchStats :', err);
+      Utils.showToast('Erreur lors du chargement des données', 'error');
+    }
+  }
+
+  // ── Rendu tableau réservations ──
+  function renderReservations(list) {
+    const tbody = document.getElementById('tbody-reservations');
+
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="table-empty">Aucune réservation</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map(function(r) {
+      const client   = r.client_prenom ? (r.client_prenom + ' ' + r.client_nom) : '—';
+      const bien     = r.bien_titre    ? r.bien_titre : '—';
+      const type     = r.type    || '—';
+      const statut   = r.statut  || '—';
+      const date     = Utils.formatDate(r.date_creation);
+      const badgeCls = getBadgeClassResa(statut);
+
+      return '<tr style="cursor:pointer;" onclick="window.location=\'/admin/reservations.html\'">' +
+        '<td>' + escHtml(client) + '</td>' +
+        '<td>' + escHtml(bien) + '</td>' +
+        '<td>' + escHtml(type) + '</td>' +
+        '<td><span class="badge ' + badgeCls + '">' + escHtml(statut) + '</span></td>' +
+        '<td>' + date + '</td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  // ── Rendu tableau biens ──
+  function renderBiens(list) {
+    const tbody = document.getElementById('tbody-biens');
+
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="table-empty">Aucun bien</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map(function(b) {
+      const imgSrc   = b.image ? b.image : '';
+      const imgTag   = imgSrc
+        ? '<img src="' + escHtml(imgSrc) + '" alt="" class="table-img" />'
+        : '<div class="table-img" style="background:var(--surface-elevated);"></div>';
+      const statut   = b.statut || '—';
+      const badgeCls = getBadgeClassBien(statut);
+
+      return '<tr style="cursor:pointer;" onclick="window.location=\'/admin/biens.html\'">' +
+        '<td>' + imgTag + '</td>' +
+        '<td>' + escHtml(b.titre || '—') + '</td>' +
+        '<td>' + escHtml(b.localisation || '—') + '</td>' +
+        '<td>' + (Utils.formatPrix ? Utils.formatPrix(b.prix) : b.prix + ' FCFA') + '</td>' +
+        '<td><span class="badge ' + badgeCls + '">' + escHtml(statut) + '</span></td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  // ── Helpers ──
+  function getBadgeClassBien(statut) {
+    const map = {
+      'à vendre': 'badge--vente',
+      'à louer':  'badge--location',
+      'vendu':    'badge--vendu',
+      'loué':     'badge--loue'
+    };
+    return map[statut] || 'badge--vente';
+  }
+
+  function getBadgeClassResa(statut) {
+    const map = {
+      'en attente': 'badge--attente',
+      'confirmee':  'badge--confirmee',
+      'annulee':    'badge--annulee',
+      'terminee':   'badge--terminee'
+    };
+    return map[statut] || 'badge--attente';
+  }
+
+  function escHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // ── Graphiques ──
+  async function loadCharts() {
+    try {
+      // Réservations mensuelles
+      const resaStats = await Api.get('/api/reservations/stats/monthly');
+      const labels = resaStats.data.map(r => r.mois);
+      const confirmees = resaStats.data.map(r => r.confirmees || 0);
+      const annulees = resaStats.data.map(r => r.annulees || 0);
+
+      new Chart(document.getElementById('chart-reservations'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Confirmées', data: confirmees, backgroundColor: 'rgba(176,141,87,0.7)', borderColor: '#B08D57', borderWidth: 1 },
+            { label: 'Annulées',   data: annulees,   backgroundColor: 'rgba(239,68,68,0.35)', borderColor: '#ef4444', borderWidth: 1 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#9B9B9B', font: { size: 11 } } } }, scales: { x: { ticks: { color: '#9B9B9B' }, grid: { color: 'rgba(255,255,255,0.05)' } }, y: { ticks: { color: '#9B9B9B' }, grid: { color: 'rgba(255,255,255,0.05)' }, beginAtZero: true } } }
+      });
+
+      // Biens par type
+      const bienStats = await Api.get('/api/biens/stats/types');
+      const typeLabels = bienStats.data.map(b => b.type);
+      const typeTotals = bienStats.data.map(b => b.total);
+      const colors = ['#B08D57','#3b82f6','#22c55e','#f59e0b','#8b5cf6','#ec4899'];
+
+      new Chart(document.getElementById('chart-types'), {
+        type: 'doughnut',
+        data: {
+          labels: typeLabels,
+          datasets: [{ data: typeTotals, backgroundColor: colors.slice(0, typeLabels.length), borderWidth: 2, borderColor: '#1a1a1a' }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#9B9B9B', font: { size: 11 }, padding: 10 } } } }
+      });
+    } catch(e) {
+      console.error('[dashboard] charts:', e);
+    }
+  }
+  loadCharts();
+</script>
+<script src="/js/admin-ui.js"></script>
+</body>
+</html>

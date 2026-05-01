@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teranga Immo — Immobilier Premium au Sénégal</title>
+  <meta name="description" content="Teranga Immo — L'agence immobilière premium au Sénégal. Villas, appartements, maisons et terrains d'exception à Dakar et partout au Sénégal." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Teranga Immo" />
+  <meta property="og:title" content="Teranga Immo — Immobilier Premium au Sénégal" />
+  <meta property="og:description" content="Découvrez notre sélection de biens d'exception : villas, appartements, maisons et terrains à Dakar et partout au Sénégal." />
+  <meta property="og:url" content="https://terangaimmo.sn/" />
+  <meta property="og:image" content="https://terangaimmo.sn/og-image.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Teranga Immo — Immobilier Premium au Sénégal" />
+  <meta name="twitter:description" content="Découvrez notre sélection de biens d'exception à Dakar et partout au Sénégal." />
+  <meta name="twitter:image" content="https://terangaimmo.sn/og-image.jpg" />
+
+  <!-- Tailwind CSS CDN v3 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts Luxury -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- ═══ Luxury Design System ═══ -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gold:  { DEFAULT:'#B08D57', light:'#F0E6D3', hover:'#9A7A45', dark:'#7A5E2E', border:'#C9A96E' },
+            ink:   { DEFAULT:'#0F0F0F', 2:'#252525',    3:'#5A5A5A',    4:'#A0A0A0'   },
+            cream: { DEFAULT:'#F8F4EF', 2:'#EDE7DC',    3:'#DDD5C8'                    }
+          },
+          fontFamily: {
+            heading: ['"Cormorant Garamond"','serif'],
+            body:    ['"Jost"','Inter','sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Luxury CSS -->
+  <link rel="stylesheet" href="/frontend.css">
+
+  <style>
+    body { font-family: 'Jost', sans-serif; background-color: #F8F4EF; color: #0F0F0F; }
+
+    /* Hero : noir profond avec sous-tone chaud */
+    .hero-bg {
+      background: linear-gradient(160deg, #080808 0%, #100F09 55%, #1A1408 100%);
+    }
+
+    /* Séparateurs stats */
+    .stat-item + .stat-item {
+      border-left: 1px solid rgba(255,255,255,0.07);
+    }
+
+    /* Mobile menu */
+    #mobile-menu { display: none; }
+    #mobile-menu.open { display: block; }
+
+    /* Placeholder image */
+    .card-placeholder {
+      background: linear-gradient(135deg, #EDE7DC 0%, #F8F4EF 100%);
+    }
+
+    /* Override Tailwind rounded pour style éditorial */
+    .rounded-2xl { border-radius: 4px !important; }
+    .rounded-xl  { border-radius: 3px !important; }
+    .rounded-lg  { border-radius: 2px !important; }
+    .rounded-full { border-radius: 9999px !important; }
+
+    /* Search bar luxury */
+    #search-type, #search-loc, #search-budget {
+      font-family: 'Jost', sans-serif;
+      font-size: 0.875rem;
+      letter-spacing: 0.01em;
+    }
+
+    /* Avantages card overrides */
+    .adv-icon-wrap {
+      width: 50px; height: 50px;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 1.25rem;
+      transition: border-color 0.3s ease, background 0.3s ease;
+    }
+    .adv-card:hover .adv-icon-wrap {
+      border-color: #B08D57;
+      background: rgba(176,141,87,0.1);
+    }
+
+    /* Testimonial cards */
+    .testi-card {
+      background: #FFFFFF;
+      border: 1px solid #E8E2D9;
+      border-top: 2px solid #B08D57;
+    }
+
+    /* Prix des biens en sérif */
+    .prix-bien {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #1C1C1C;
+      letter-spacing: -0.01em;
+    }
+
+    /* Badge statut luxury */
+    .badge-vente {
+      background: rgba(176,141,87,0.12);
+      color: #8B6D3F;
+      border: 1px solid rgba(176,141,87,0.3);
+      font-family: 'Jost', sans-serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 2px;
+    }
+    .badge-location {
+      background: rgba(176,141,87,0.10);
+      color: #8B6D3F;
+      border: 1px solid rgba(176,141,87,0.30);
+      font-family: 'Jost', sans-serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 2px;
+    }
+
+    .badge-vendu {
+      background: rgba(107,114,128,0.10);
+      color: #6b7280;
+      border: 1px solid rgba(107,114,128,0.25);
+      font-family: 'Jost', sans-serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 2px;
+    }
+
+    /* Navbar — fond sombre */
+    #navbar {
+      background: #1C1C1C !important;
+      border-bottom-color: rgba(255,255,255,0.08) !important;
+    }
+    #navbar.navbar-scrolled {
+      box-shadow: 0 4px 24px rgba(0,0,0,0.5);
+    }
+    .nav-link { position:relative; display:inline-block; padding:0.3rem 0.85rem; border-radius:999px; color:rgba(255,255,255,0.6); font-size:0.875rem; font-weight:500; transition:color 0.2s, background 0.2s; text-decoration:none; }
+    .nav-link::after { content:''; position:absolute; bottom:3px; left:50%; transform:translateX(-50%); width:0; height:1px; background:#B08D57; border-radius:2px; transition:width 0.25s ease; }
+    .nav-link:hover { color:#B08D57; }
+    .nav-link:hover::after { width:40%; }
+    .nav-link.nav-active { background:rgba(176,141,87,0.12); color:#B08D57; font-weight:600; }
+    .nav-link.nav-active::after { display:none; }
+    .nav-connexion { border:1px solid rgba(255,255,255,0.2); border-radius:999px; padding:0.3rem 1.1rem; color:rgba(255,255,255,0.7); font-size:0.875rem; font-weight:500; transition:border-color 0.25s, color 0.25s; background:transparent; text-decoration:none; display:inline-block; }
+    .nav-connexion:hover { border-color:#B08D57; color:#B08D57; }
+  </style>
+</head>
+<body class="font-body">
+
+  <!-- ===================== NAVBAR ===================== -->
+  <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 bg-white border-b border-cream-3 backdrop-blur transition-shadow duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+
+        <!-- Logo -->
+        <a href="/index.html" class="flex items-center gap-2 shrink-0">
+          <!-- Logo image CMS (visible si URL définie) -->
+          <img id="nav-logo-img" data-cms="logo" src="" alt="Teranga Immo"
+               style="display:none; height:40px; width:auto; max-width:160px; object-fit:contain;" />
+          <!-- Logo SVG par défaut -->
+          <span id="nav-logo-default" class="flex items-center gap-2">
+            <svg class="w-7 h-7 text-gold" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z" stroke="#B08D57"/>
+              <path d="M9 21V12h6v9" stroke="#B08D57"/>
+            </svg>
+            <span class="font-heading text-xl font-bold text-ink">
+              Teranga <span class="text-gold">Immo</span>
+            </span>
+          </span>
+        </a>
+
+        <!-- Liens centre — desktop -->
+        <ul class="hidden md:flex items-center gap-8">
+          <li><a href="/index.html"    class="nav-link nav-active">Accueil</a></li>
+          <li><a href="/listing.html"  class="nav-link">Nos biens</a></li>
+          <li><a href="/apropos.html"  class="nav-link">À propos</a></li>
+          <li><a href="/contact.html"  class="nav-link">Contact</a></li>
+        </ul>
+
+        <!-- Auth — desktop -->
+        <div class="hidden md:flex items-center gap-4" id="navbar-auth-desktop">
+          <a href="/login.html" class="nav-connexion">Connexion</a>
+          <a href="/register.html"
+             class="btn-gold px-4 py-2 rounded-lg text-sm">S'inscrire</a>
+        </div>
+
+        <!-- Auth utilisateur connecté — desktop -->
+        <div class="hidden md:flex items-center gap-4" id="navbar-user-desktop" style="display:none!important">
+          <span class="text-sm font-medium text-white/80" id="navbar-prenom-desktop"></span>
+          <a href="/client/dashboard.html" id="navbar-espace-desktop"
+             class="text-sm font-medium text-gold hover:text-gold-hover transition-colors">Mon espace</a>
+          <button onclick="logoutUser()"
+                  class="text-sm font-medium text-white/40 hover:text-white transition-colors bg-transparent border-none cursor-pointer p-0">
+            Déconnexion
+          </button>
+        </div>
+
+        <!-- Hamburger mobile -->
+        <button id="hamburger" class="md:hidden flex flex-col gap-1.5 p-2 rounded" aria-label="Menu">
+          <span class="block w-6 h-0.5 bg-white transition-all" id="ham-1"></span>
+          <span class="block w-6 h-0.5 bg-white transition-all" id="ham-2"></span>
+          <span class="block w-6 h-0.5 bg-white transition-all" id="ham-3"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menu mobile -->
+    <div id="mobile-menu" class="md:hidden border-t px-4 py-4" style="background:#1C1C1C;border-color:rgba(255,255,255,0.08);">
+      <ul class="flex flex-col gap-3 mb-4">
+        <li><a href="/index.html"   class="block text-sm font-medium text-white hover:text-gold transition-colors">Accueil</a></li>
+        <li><a href="/listing.html" class="block text-sm font-medium text-white/60 hover:text-gold transition-colors">Nos biens</a></li>
+        <li><a href="/apropos.html" class="block text-sm font-medium text-white/60 hover:text-gold transition-colors">À propos</a></li>
+        <li><a href="/contact.html" class="block text-sm font-medium text-white/60 hover:text-gold transition-colors">Contact</a></li>
+      </ul>
+      <div class="flex flex-col gap-2" id="mobile-auth">
+        <a href="/login.html"    class="text-sm font-medium text-white/70 hover:text-gold transition-colors">Connexion</a>
+        <a href="/register.html" class="btn-gold px-4 py-2 rounded-lg text-sm text-center">S'inscrire</a>
+      </div>
+      <div class="flex flex-col gap-2" id="mobile-user" style="display:none">
+        <span class="text-sm font-medium text-white/80" id="navbar-prenom-mobile"></span>
+        <a href="/client/dashboard.html" id="navbar-espace-mobile"
+           class="text-sm font-medium text-gold">Mon espace</a>
+        <button onclick="logoutUser()"
+                class="text-sm text-left text-white/40 hover:text-white bg-transparent border-none cursor-pointer p-0 transition-colors">
+          Déconnexion
+        </button>
+      </div>
+    </div>
+  </nav>
+  <!-- FIN NAVBAR -->
+
+
+  <!-- ===================== HERO ===================== -->
+  <section class="hero-bg relative min-h-screen flex items-center justify-center" data-cms-section="hero">
+    <!-- Overlay sombre -->
+    <div class="absolute inset-0 bg-black/50"></div>
+
+    <!-- Contenu -->
+    <div class="relative z-10 w-full max-w-4xl mx-auto px-4 text-center pt-16">
+
+      <!-- Eyebrow luxury -->
+      <div class="animate-fade-up mb-8">
+        <span class="eyebrow" style="color:rgba(206,170,120,0.9);">
+          Immobilier d'Exception · Sénégal
+        </span>
+      </div>
+
+      <!-- H1 -->
+      <h1 class="font-heading text-white leading-tight mb-5 animate-fade-up" data-cms="hero.titre"
+          style="font-size:clamp(3rem,7vw,5.5rem); font-weight:300; animation-delay:0.15s; letter-spacing:-0.02em;">
+        L'immobilier<br><em style="font-style:italic; color:#CEAA78;">de prestige</em><br>au Sénégal
+      </h1>
+
+      <!-- Thin gold line -->
+      <div class="animate-fade-up" style="animation-delay:0.3s; margin-bottom:1.5rem;">
+        <span style="display:inline-block; width:40px; height:1px; background:#B08D57; opacity:0.6;"></span>
+      </div>
+
+      <!-- Sous-titre -->
+      <p class="text-white/80 mb-10 animate-fade-up" data-cms="hero.sous_titre" style="font-family:'Jost',sans-serif; font-size:0.95rem; letter-spacing:0.04em; animation-delay:0.4s;">
+        Des biens d'exception, sélectionnés pour des clients exigeants
+      </p>
+
+      <!-- Barre de recherche -->
+      <div class="bg-white rounded-2xl shadow-2xl p-4 sm:p-6 animate-fade-up" style="animation-delay:0.3s">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+
+          <!-- Transaction -->
+          <div class="flex flex-col gap-1 text-left">
+            <label class="text-xs font-medium text-ink-3 uppercase tracking-wide">Transaction</label>
+            <select id="search-statut"
+                    class="border border-cream-3 rounded-lg px-3 py-2.5 text-sm text-ink
+                           focus:outline-none focus:border-gold bg-cream"
+                    onchange="updateBudgetOptions()">
+              <option value="">Acheter ou louer</option>
+              <option value="à vendre">Acheter</option>
+              <option value="à louer">Louer</option>
+            </select>
+          </div>
+
+          <!-- Type de bien -->
+          <div class="flex flex-col gap-1 text-left">
+            <label class="text-xs font-medium text-ink-3 uppercase tracking-wide">Type de bien</label>
+            <select id="search-type"
+                    class="border border-cream-3 rounded-lg px-3 py-2.5 text-sm text-ink
+                           focus:outline-none focus:border-gold bg-cream">
+              <option value="">Tous les types</option>
+              <option value="maison">Maison</option>
+              <option value="villa">Villa</option>
+              <option value="appartement">Appartement</option>
+              <option value="terrain">Terrain</option>
+              <option value="bureau">Bureau</option>
+            </select>
+          </div>
+
+          <!-- Localisation -->
+          <div class="flex flex-col gap-1 text-left">
+            <label class="text-xs font-medium text-ink-3 uppercase tracking-wide">Localisation</label>
+            <select id="search-loc"
+                    class="border border-cream-3 rounded-lg px-3 py-2.5 text-sm text-ink
+                           focus:outline-none focus:border-gold bg-cream">
+              <option value="">Toutes les localisations</option>
+            </select>
+          </div>
+
+          <!-- Budget max -->
+          <div class="flex flex-col gap-1 text-left">
+            <label class="text-xs font-medium text-ink-3 uppercase tracking-wide">Budget max (FCFA)</label>
+            <input id="search-budget" type="text" inputmode="numeric"
+                   placeholder="Ex : 85 000 000"
+                   class="border border-cream-3 rounded-lg px-3 py-2.5 text-sm text-ink
+                          focus:outline-none focus:border-gold bg-cream placeholder-ink-4"
+                   oninput="formatBudgetInput(this)" />
+          </div>
+        </div>
+
+        <!-- Bouton recherche -->
+        <button onclick="handleSearch()"
+                class="w-full btn-gold py-3 rounded-xl flex items-center justify-center gap-2 text-sm font-semibold">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5"
+               stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          </svg>
+          Rechercher
+        </button>
+      </div>
+
+      <!-- Lien "Voir tous les biens" -->
+      <a href="/listing.html"
+         class="inline-block mt-6 text-gold hover:text-gold-hover underline underline-offset-4
+                text-sm font-medium transition-colors animate-fade-up"
+         style="animation-delay:0.4s">
+        Voir tous les biens →
+      </a>
+    </div>
+  </section>
+  <!-- FIN HERO -->
+
+
+  <!-- ===================== BARRE DE STATS ===================== -->
+  <section class="py-6" data-cms-section="stats" style="background:#0C0C0C; border-top:1px solid #1A1A1A;">
+    <div class="max-w-5xl mx-auto px-4">
+      <div class="grid grid-cols-2 md:grid-cols-4">
+
+        <div class="stat-item flex flex-col items-center py-4 px-6">
+          <span class="font-heading text-3xl font-bold text-gold" data-cms="stats.biens">500+</span>
+          <span class="text-white/60 text-sm mt-1 text-center">Biens disponibles</span>
+        </div>
+
+        <div class="stat-item flex flex-col items-center py-4 px-6">
+          <span class="font-heading text-3xl font-bold text-gold" data-cms="stats.annees">10 ans</span>
+          <span class="text-white/60 text-sm mt-1 text-center">Expérience</span>
+        </div>
+
+        <div class="stat-item flex flex-col items-center py-4 px-6">
+          <span class="font-heading text-3xl font-bold text-gold" data-cms="stats.clients">1 000+</span>
+          <span class="text-white/60 text-sm mt-1 text-center">Clients satisfaits</span>
+        </div>
+
+        <div class="stat-item flex flex-col items-center py-4 px-6">
+          <span class="font-heading text-3xl font-bold text-gold" data-cms="stats.villes">50+</span>
+          <span class="text-white/60 text-sm mt-1 text-center">Villes couvertes</span>
+        </div>
+
+      </div>
+    </div>
+  </section>
+  <!-- FIN STATS -->
+
+
+  <!-- ===================== BIENS EN VEDETTE ===================== -->
+  <section class="py-24" data-cms-section="vedette" style="background:#F8F4EF; border-top:1px solid #DDD5C8;">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <!-- En-tête section -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-14">
+        <div>
+          <span class="eyebrow eyebrow-left" style="margin-bottom:0.75rem;">Sélection exclusive</span>
+          <h2 class="font-heading mb-2" style="font-size:clamp(2rem,4vw,3rem); font-weight:500; color:#1C1C1C;">
+            Biens en vedette
+          </h2>
+          <span class="gold-rule-left gold-rule" style="margin:0.75rem 0;"></span>
+          <p style="font-size:0.9rem; letter-spacing:0.01em; color:#5A5A5A;">
+            Découvrez notre sélection de biens d'exception
+          </p>
+        </div>
+        <a href="/listing.html"
+           class="text-gold hover:text-gold-hover font-medium underline underline-offset-4 shrink-0 transition-colors"
+           style="font-family:'Jost',sans-serif; font-size:0.75rem; letter-spacing:0.1em; text-transform:uppercase;">
+          Voir tout →
+        </a>
+      </div>
+
+      <!-- Grille des biens -->
+      <div id="grid-vedette" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Skeleton loader -->
+        <div class="col-span-full flex justify-center py-16" id="biens-loader">
+          <div class="w-10 h-10 border-4 border-gold border-t-transparent rounded-full animate-spin"></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+  <!-- FIN BIENS EN VEDETTE -->
+
+
+  <!-- ===================== AVANTAGES ===================== -->
+  <section class="py-24" data-cms-section="avantages" style="background:#EDE7DC; border-top:1px solid #DDD5C8;">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <div class="text-center mb-14">
+        <span class="eyebrow">Notre expertise</span>
+        <h2 class="font-heading mt-3 mb-3" style="font-size:clamp(2rem,4vw,3rem); font-weight:500; color:#1C1C1C;">
+          Pourquoi choisir Teranga Immo ?
+        </h2>
+        <span class="gold-rule"></span>
+        <p class="max-w-xl mx-auto" style="font-size:0.9rem; color:#5A5A5A;">
+          Une agence de confiance au service de vos projets immobiliers
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+
+        <!-- Card 1 -->
+        <div class="adv-card p-8 border border-cream-3 hover:border-gold transition-all duration-300"
+             style="background:#FFFFFF; border-radius:3px;"
+             onmouseenter="this.style.boxShadow='0 8px 32px rgba(0,0,0,0.07)'; this.style.borderColor='#B08D57';"
+             onmouseleave="this.style.boxShadow='none'; this.style.borderColor='#DDD5C8';">
+          <div class="adv-icon-wrap">
+            <svg class="w-5 h-5 text-gold" fill="none" stroke="currentColor" stroke-width="1.5"
+                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>
+          </div>
+          <h3 class="font-heading mb-2" style="font-size:1.25rem; font-weight:500; color:#1C1C1C;">Expertise locale</h3>
+          <p class="leading-relaxed" style="font-size:0.875rem; color:#5A5A5A;">
+            10 ans d'expérience sur le marché immobilier sénégalais pour vous guider avec précision.
+          </p>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="bg-white p-8 border border-cream-3 hover:border-gold transition-all duration-300"
+             style="border-radius:3px;"
+             onmouseenter="this.style.boxShadow='0 8px 32px rgba(0,0,0,0.07)'"
+             onmouseleave="this.style.boxShadow='none'">
+          <div class="adv-icon-wrap">
+            <svg class="w-5 h-5 text-gold" fill="none" stroke="currentColor" stroke-width="1.5"
+                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
+            </svg>
+          </div>
+          <h3 class="font-heading mb-2" style="font-size:1.25rem; font-weight:500; color:#1C1C1C;">Accompagnement complet</h3>
+          <p class="leading-relaxed" style="font-size:0.875rem; color:#5A5A5A;">
+            De la recherche du bien jusqu'à la signature chez le notaire, nous sommes à vos côtés.
+          </p>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="bg-white p-8 border border-cream-3 hover:border-gold transition-all duration-300"
+             style="border-radius:3px;"
+             onmouseenter="this.style.boxShadow='0 8px 32px rgba(0,0,0,0.07)'"
+             onmouseleave="this.style.boxShadow='none'">
+          <div class="adv-icon-wrap">
+            <svg class="w-5 h-5 text-gold" fill="none" stroke="currentColor" stroke-width="1.5"
+                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+          </div>
+          <h3 class="font-heading mb-2" style="font-size:1.25rem; font-weight:500; color:#1C1C1C;">Biens certifiés</h3>
+          <p class="leading-relaxed" style="font-size:0.875rem; color:#5A5A5A;">
+            Chaque bien est rigoureusement vérifié et certifié pour garantir votre tranquillité d'esprit.
+          </p>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="bg-white p-8 border border-cream-3 hover:border-gold transition-all duration-300"
+             style="border-radius:3px;"
+             onmouseenter="this.style.boxShadow='0 8px 32px rgba(0,0,0,0.07)'"
+             onmouseleave="this.style.boxShadow='none'">
+          <div class="adv-icon-wrap">
+            <svg class="w-5 h-5 text-gold" fill="none" stroke="currentColor" stroke-width="1.5"
+                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </div>
+          <h3 class="font-heading mb-2" style="font-size:1.25rem; font-weight:500; color:#1C1C1C;">Confiance absolue</h3>
+          <p class="leading-relaxed" style="font-size:0.875rem; color:#5A5A5A;">
+            Plus de 1 000 clients nous font confiance. Votre satisfaction est notre priorité absolue.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+  <!-- FIN AVANTAGES -->
+
+
+  <!-- ===================== TÉMOIGNAGES ===================== -->
+  <section class="py-24" data-cms-section="temoignages" style="background:#F8F4EF; border-top:1px solid #DDD5C8;">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <div class="text-center mb-14">
+        <span class="eyebrow">Témoignages</span>
+        <h2 class="font-heading mt-3 mb-3" style="font-size:clamp(2rem,4vw,3rem); font-weight:500; color:#1C1C1C;">
+          Ce que disent nos clients
+        </h2>
+        <span class="gold-rule"></span>
+        <p style="font-size:0.9rem; color:#5A5A5A;">Des témoignages authentiques de nos clients satisfaits</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6" data-cms-temoignages>
+
+        <!-- Témoignage 1 -->
+        <div class="testi-card p-8" style="border-radius:2px;">
+          <p class="font-heading italic leading-relaxed mb-8"
+             style="font-size:1.15rem; font-weight:400; color:#3A3A3A;">
+            "Teranga Immo nous a trouvé la villa parfaite en 2 semaines. Un service véritablement exceptionnel."
+          </p>
+          <div class="flex items-center gap-4">
+            <div class="w-11 h-11 flex items-center justify-center shrink-0"
+                 style="border:1px solid #B08D57; border-radius:50%;">
+              <span class="text-gold font-semibold" style="font-family:'Cormorant Garamond',serif; font-size:1.1rem;">A</span>
+            </div>
+            <div>
+              <p class="font-semibold" style="font-size:0.875rem; color:#1C1C1C;">Aminata D.</p>
+              <p style="font-size:0.75rem; letter-spacing:0.06em; text-transform:uppercase; color:#7A6A55;">Cliente satisfaite</p>
+            </div>
+            <div class="ml-auto text-gold" style="font-size:0.85rem; letter-spacing:0.1em;">★★★★★</div>
+          </div>
+        </div>
+
+        <!-- Témoignage 2 -->
+        <div class="testi-card p-8" style="border-radius:2px;">
+          <p class="font-heading italic leading-relaxed mb-8"
+             style="font-size:1.15rem; font-weight:400; color:#3A3A3A;">
+            "Professionnalisme, réactivité, biens de qualité supérieure. Je recommande sans hésitation."
+          </p>
+          <div class="flex items-center gap-4">
+            <div class="w-11 h-11 flex items-center justify-center shrink-0"
+                 style="border:1px solid #B08D57; border-radius:50%;">
+              <span class="text-gold font-semibold" style="font-family:'Cormorant Garamond',serif; font-size:1.1rem;">M</span>
+            </div>
+            <div>
+              <p class="font-semibold" style="font-size:0.875rem; color:#1C1C1C;">Moussa K.</p>
+              <p style="font-size:0.75rem; letter-spacing:0.06em; text-transform:uppercase; color:#7A6A55;">Client satisfait</p>
+            </div>
+            <div class="ml-auto text-gold" style="font-size:0.85rem; letter-spacing:0.1em;">★★★★★</div>
+          </div>
+        </div>
+
+        <!-- Témoignage 3 -->
+        <div class="testi-card p-8" style="border-radius:2px;">
+          <p class="font-heading italic leading-relaxed mb-8"
+             style="font-size:1.15rem; font-weight:400; color:#3A3A3A;">
+            "L'équipe a su comprendre nos besoins et nous guider avec une grande expertise."
+          </p>
+          <div class="flex items-center gap-4">
+            <div class="w-11 h-11 flex items-center justify-center shrink-0"
+                 style="border:1px solid #B08D57; border-radius:50%;">
+              <span class="text-gold font-semibold" style="font-family:'Cormorant Garamond',serif; font-size:1.1rem;">F</span>
+            </div>
+            <div>
+              <p class="font-semibold" style="font-size:0.875rem; color:#1C1C1C;">Fatou S.</p>
+              <p style="font-size:0.75rem; letter-spacing:0.06em; text-transform:uppercase; color:#7A6A55;">Cliente satisfaite</p>
+            </div>
+            <div class="ml-auto text-gold" style="font-size:0.85rem; letter-spacing:0.1em;">★★★★★</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+  <!-- FIN TÉMOIGNAGES -->
+
+
+  <!-- ===================== CALL-TO-ACTION ===================== -->
+  <section class="py-28" data-cms-section="cta" style="background:#0C0C0C; border-top:1px solid #1A1A1A;">
+    <div class="max-w-3xl mx-auto px-4 text-center">
+      <span class="eyebrow" style="color:#CEAA78; margin-bottom:1.5rem;">Votre projet immobilier</span>
+      <h2 class="font-heading text-white mb-4 mt-4 leading-tight" data-cms="cta.titre"
+          style="font-size:clamp(2.2rem,5vw,3.8rem); font-weight:300;">
+        Prêt à trouver<br><em style="color:#CEAA78; font-style:italic;">votre bien idéal ?</em>
+      </h2>
+      <span style="display:inline-block; width:32px; height:1px; background:#B08D57; opacity:0.5; margin-bottom:1.5rem;"></span>
+      <p class="mb-12" data-cms="cta.sous_titre" style="color:rgba(237,232,224,0.75); font-size:0.9rem; letter-spacing:0.03em;">
+        Notre équipe d'experts est disponible pour vous accompagner dans votre projet immobilier.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="/listing.html" class="btn-gold px-8 py-3.5 inline-flex items-center justify-center gap-2"
+           style="border-radius:3px; font-size:0.72rem; letter-spacing:0.14em;">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+            <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/>
+            <path d="M9 21V12h6v9"/>
+          </svg>
+          Nos biens
+        </a>
+        <a href="/contact.html"
+           style="border:1px solid rgba(237,232,224,0.2); color:rgba(237,232,224,0.7); border-radius:3px;
+                  font-family:'Jost',sans-serif; font-size:0.72rem; font-weight:600; letter-spacing:0.14em;
+                  text-transform:uppercase; padding:0.875rem 2rem; text-decoration:none;
+                  display:inline-flex; align-items:center; justify-content:center;
+                  transition:all 0.3s ease;"
+           onmouseenter="this.style.background='rgba(237,232,224,0.07)'; this.style.borderColor='rgba(237,232,224,0.35)';"
+           onmouseleave="this.style.background='transparent'; this.style.borderColor='rgba(237,232,224,0.2)';">
+          Nous contacter
+        </a>
+      </div>
+    </div>
+  </section>
+  <!-- FIN CTA -->
+
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="pt-16 pb-8" style="background:#080808; border-top:1px solid #1A1A1A;">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+
+        <!-- Colonne 1 : Logo + description + réseaux -->
+        <div>
+          <div class="flex items-center gap-2 mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="#B08D57" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/>
+              <path d="M9 21V12h6v9"/>
+            </svg>
+            <span class="font-heading text-lg font-bold text-white">
+              Teranga <span class="text-gold">Immo</span>
+            </span>
+          </div>
+          <p class="text-white/50 text-sm leading-relaxed mb-6">
+            L'agence immobilière premium au Sénégal. Des biens d'exception pour des clients exigeants.
+          </p>
+          <!-- Réseaux sociaux -->
+          <div class="flex gap-3">
+            <!-- Facebook -->
+            <a href="#" class="w-9 h-9 bg-white/10 hover:bg-gold/20 rounded-lg flex items-center justify-center transition-colors" aria-label="Facebook">
+              <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
+              </svg>
+            </a>
+            <!-- Instagram -->
+            <a href="#" class="w-9 h-9 bg-white/10 hover:bg-gold/20 rounded-lg flex items-center justify-center transition-colors" aria-label="Instagram">
+              <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+                <circle cx="12" cy="12" r="4"/>
+                <circle cx="17.5" cy="6.5" r="0.5" fill="currentColor"/>
+              </svg>
+            </a>
+            <!-- LinkedIn -->
+            <a href="#" class="w-9 h-9 bg-white/10 hover:bg-gold/20 rounded-lg flex items-center justify-center transition-colors" aria-label="LinkedIn">
+              <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z"/>
+                <circle cx="4" cy="4" r="2"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Colonne 2 : Liens rapides -->
+        <div>
+          <h4 style="color:rgba(237,232,224,0.35); font-family:'Jost',sans-serif; font-size:0.62rem; font-weight:600; letter-spacing:0.22em; text-transform:uppercase; margin-bottom:1.25rem; display:block;">Liens rapides</h4>
+          <ul class="flex flex-col gap-2.5">
+            <li><a href="/index.html"   class="text-white/50 hover:text-gold text-sm transition-colors">Accueil</a></li>
+            <li><a href="/listing.html" class="text-white/50 hover:text-gold text-sm transition-colors">Nos biens</a></li>
+            <li><a href="/apropos.html" class="text-white/50 hover:text-gold text-sm transition-colors">À propos</a></li>
+            <li><a href="/contact.html" class="text-white/50 hover:text-gold text-sm transition-colors">Contact</a></li>
+          </ul>
+        </div>
+
+        <!-- Colonne 3 : Types de biens -->
+        <div>
+          <h4 style="color:rgba(237,232,224,0.35); font-family:'Jost',sans-serif; font-size:0.62rem; font-weight:600; letter-spacing:0.22em; text-transform:uppercase; margin-bottom:1.25rem; display:block;">Types de biens</h4>
+          <ul class="flex flex-col gap-2.5">
+            <li><a href="/listing.html?type=maison"       class="text-white/50 hover:text-gold text-sm transition-colors">Maisons</a></li>
+            <li><a href="/listing.html?type=villa"        class="text-white/50 hover:text-gold text-sm transition-colors">Villas</a></li>
+            <li><a href="/listing.html?type=appartement"  class="text-white/50 hover:text-gold text-sm transition-colors">Appartements</a></li>
+            <li><a href="/listing.html?type=terrain"      class="text-white/50 hover:text-gold text-sm transition-colors">Terrains</a></li>
+            <li><a href="/listing.html?type=bureau"       class="text-white/50 hover:text-gold text-sm transition-colors">Bureaux</a></li>
+          </ul>
+        </div>
+
+        <!-- Colonne 4 : Contact -->
+        <div>
+          <h4 style="color:rgba(237,232,224,0.35); font-family:'Jost',sans-serif; font-size:0.62rem; font-weight:600; letter-spacing:0.22em; text-transform:uppercase; margin-bottom:1.25rem; display:block;">Contact</h4>
+          <ul class="flex flex-col gap-3">
+            <li class="flex items-start gap-2 text-white/50 text-sm">
+              <svg class="w-4 h-4 mt-0.5 shrink-0 text-gold" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                <circle cx="12" cy="10" r="3"/>
+              </svg>
+              <span data-cms="agence.adresse">Almadies, Dakar, Sénégal</span>
+            </li>
+            <li class="flex items-center gap-2 text-white/50 text-sm">
+              <svg class="w-4 h-4 shrink-0 text-gold" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.56 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.18 6.18l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+              </svg>
+              <a href="tel:+221330000000" data-cms="agence.telephone" class="hover:text-gold transition-colors">+221 33 000 00 00</a>
+            </li>
+            <li class="flex items-center gap-2 text-white/50 text-sm">
+              <svg class="w-4 h-4 shrink-0 text-gold" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                <polyline points="22,6 12,13 2,6"/>
+              </svg>
+              <a href="mailto:contact@terangaimmo.sn" data-cms="agence.email" class="hover:text-gold transition-colors">contact@terangaimmo.sn</a>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- Barre de copyright -->
+      <div class="border-t border-white/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <p class="text-white/30 text-sm">
+          &copy; 2026 <span class="text-gold">Teranga Immo</span>. Tous droits réservés. —
+          <a href="/mentions-legales.html" class="hover:text-white/60 transition-colors">Mentions légales</a> ·
+          <a href="/cgu.html" class="hover:text-white/60 transition-colors">CGU</a> ·
+          <a href="/confidentialite.html" class="hover:text-white/60 transition-colors">Confidentialité</a>
+        </p>
+        <p class="text-white/20 text-xs">Immobilier Premium au Sénégal</p>
+      </div>
+
+    </div>
+  </footer>
+  <!-- FIN FOOTER -->
+
+
+  <!-- CMS Settings Loader -->
+  <script src="/js/settings-loader.js"></script>
+
+  <!-- ===================== JAVASCRIPT ===================== -->
+  <script>
+    // ----------------------------------------
+    // Mock data fallback
+    // ----------------------------------------
+    const mockBiens = [
+      { id:1, titre:"Villa moderne aux Almadies",  type:"villa",        prix:85000000,  superficie:320, localisation:"Almadies, Dakar",        statut:"à vendre", image:null },
+      { id:2, titre:"Appartement F3 Plateau",      type:"appartement",  prix:350000,    superficie:85,  localisation:"Plateau, Dakar",          statut:"à louer",  image:null },
+      { id:3, titre:"Maison Sacré-Cœur",           type:"maison",       prix:65000000,  superficie:200, localisation:"Sacré-Cœur 3, Dakar",    statut:"à vendre", image:null },
+      { id:4, titre:"Terrain Diamniadio",           type:"terrain",      prix:12000000,  superficie:500, localisation:"Diamniadio",              statut:"à vendre", image:null },
+      { id:5, titre:"Villa Fann Résidence",         type:"villa",        prix:120000000, superficie:450, localisation:"Fann Résidence, Dakar",  statut:"à vendre", image:null },
+      { id:6, titre:"Bureau Mermoz",                type:"bureau",       prix:450000,    superficie:60,  localisation:"Mermoz, Dakar",           statut:"à louer",  image:null }
+    ];
+
+    // ----------------------------------------
+    // Formater le prix en FCFA
+    // ----------------------------------------
+    function formatPrix(prix, statut) {
+      const n = Number(prix);
+      if (isNaN(n)) return '—';
+      const formatted = n.toLocaleString('fr-FR');
+      const suffix = (statut === 'à louer') ? ' FCFA/mois' : ' FCFA';
+      return formatted + suffix;
+    }
+
+    // ----------------------------------------
+    // Construire une carte bien
+    // ----------------------------------------
+    function esc(s) {
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function buildCard(bien) {
+      const statutMap = { 'à vendre': ['badge-vente','À vendre'], 'à louer': ['badge-location','À louer'], 'vendu': ['badge-vendu','Vendu'], 'loué': ['badge-vendu','Loué'] };
+      const [badgeCls, badgeLabel] = statutMap[(bien.statut||'').toLowerCase()] || ['badge-location', bien.statut || '—'];
+
+      const imageHtml = bien.image
+        ? `<img src="${esc(bien.image)}" alt="${esc(bien.titre)}" class="w-full h-full object-cover" loading="lazy" style="transition:transform 0.6s ease;" />`
+        : `<div class="card-placeholder w-full h-full flex items-center justify-center">
+             <svg class="w-12 h-12" fill="none" stroke="rgba(176,141,87,0.35)" stroke-width="1"
+                  stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+               <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/>
+               <path d="M9 21V12h6v9"/>
+             </svg>
+           </div>`;
+
+      const typeLabel = bien.type
+        ? bien.type.charAt(0).toUpperCase() + bien.type.slice(1)
+        : '—';
+
+      return `
+        <article class="card-bien cursor-pointer" style="border-radius:4px; overflow:hidden;">
+
+          <!-- Image -->
+          <div class="relative overflow-hidden" style="height:240px; background:#EDE7DC;">
+            ${imageHtml}
+            <!-- Badges -->
+            <div class="absolute top-4 left-4 flex flex-col gap-1.5">
+              <span class="${badgeCls}">${badgeLabel}</span>
+            </div>
+            <!-- Type tag -->
+            <div class="absolute top-4 right-4">
+              <span style="background:rgba(15,15,15,0.7); color:rgba(255,255,255,0.85);
+                           font-family:'Jost',sans-serif; font-size:0.62rem; font-weight:600;
+                           letter-spacing:0.12em; text-transform:uppercase; padding:0.3rem 0.6rem;
+                           border-radius:2px; backdrop-filter:blur(4px);">
+                ${typeLabel}
+              </span>
+            </div>
+          </div>
+
+          <!-- Contenu -->
+          <div class="p-6">
+            <h3 class="font-heading line-clamp-2 mb-3" style="font-size:1.25rem; font-weight:500; color:#1C1C1C; line-height:1.3;">
+              ${esc(bien.titre)}
+            </h3>
+
+            <!-- Localisation -->
+            <div class="flex items-center gap-1.5 mb-5" style="color:#6B6B6B;">
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5"
+                   stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                <circle cx="12" cy="10" r="3"/>
+              </svg>
+              <span style="font-size:0.8rem; font-family:'Jost',sans-serif; letter-spacing:0.02em;">${esc(bien.localisation) || '—'}</span>
+            </div>
+
+            <!-- Séparateur fin -->
+            <div style="height:1px; background:rgba(0,0,0,0.08); margin-bottom:1.25rem;"></div>
+
+            <!-- Prix + superficie + CTA -->
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="prix-bien">${formatPrix(bien.prix, bien.statut)}</p>
+                <p style="font-size:0.72rem; color:#6B6B6B; margin-top:2px; font-family:'Jost',sans-serif; letter-spacing:0.04em;">
+                  ${bien.superficie ? bien.superficie + ' m²' : '&nbsp;'}
+                </p>
+              </div>
+              <a href="/bien.html?id=${bien.id}"
+                 style="font-family:'Jost',sans-serif; font-size:0.68rem; font-weight:600;
+                        letter-spacing:0.14em; text-transform:uppercase; color:#B08D57;
+                        border-bottom:1px solid rgba(176,141,87,0.4); padding-bottom:2px;
+                        transition:border-color 0.3s ease, color 0.3s ease; text-decoration:none;"
+                 onmouseenter="this.style.color='#8B6D3F'; this.style.borderBottomColor='#8B6D3F';"
+                 onmouseleave="this.style.color='#B08D57'; this.style.borderBottomColor='rgba(176,141,87,0.4)';">
+                Découvrir →
+              </a>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // ----------------------------------------
+    // Charger les biens depuis l'API (avec fallback mock)
+    // ----------------------------------------
+    async function loadFeaturedBiens() {
+      try {
+        const res = await fetch('/api/biens?limit=6');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+        const data = json.data || json;
+        return Array.isArray(data) ? data : mockBiens;
+      } catch (_) {
+        return mockBiens;
+      }
+    }
+
+    // ----------------------------------------
+    // Afficher les biens dans la grille
+    // ----------------------------------------
+    async function renderFeaturedBiens() {
+      const grid = document.getElementById('grid-vedette');
+      const loader = document.getElementById('biens-loader');
+
+      const biens = await loadFeaturedBiens();
+      loader.remove();
+
+      if (!biens || biens.length === 0) {
+        grid.innerHTML = '<p class="col-span-full text-center text-ink-3 py-12">Aucun bien disponible pour le moment.</p>';
+        return;
+      }
+
+      grid.innerHTML = biens.map(b => buildCard(b)).join('');
+    }
+
+    // ----------------------------------------
+    // Barre de recherche → /listing.html
+    // ----------------------------------------
+    // Formate le budget saisi (ex: "85000000" → "85 000 000") et n'accepte que des chiffres
+    function formatBudgetInput(input) {
+      const raw = input.value.replace(/\s/g, '').replace(/[^\d]/g, '');
+      if (raw === '') { input.value = ''; return; }
+      input.value = parseInt(raw, 10).toLocaleString('fr-FR');
+    }
+
+    function handleSearch() {
+      const statut    = document.getElementById('search-statut').value;
+      const type      = document.getElementById('search-type').value;
+      const loc       = document.getElementById('search-loc').value.trim();
+      const budgetRaw = document.getElementById('search-budget').value.replace(/\s/g, '').replace(/[^\d]/g, '');
+      const params    = new URLSearchParams();
+      if (statut)    params.set('statut', statut);
+      if (type)      params.set('type', type);
+      if (loc)       params.set('localisation', loc);
+      if (budgetRaw) params.set('budget', budgetRaw);
+      window.location.href = '/listing.html?' + params.toString();
+    }
+
+    // Charger les localisations disponibles depuis l'API
+    (async function loadLocalisations() {
+      try {
+        const res  = await fetch('/api/biens/localisations');
+        const json = await res.json();
+        const sel  = document.getElementById('search-loc');
+        (json.data || []).forEach(loc => {
+          const opt = document.createElement('option');
+          opt.value = loc;
+          opt.textContent = loc;
+          sel.appendChild(opt);
+        });
+      } catch (_) {}
+    })();
+
+    // ----------------------------------------
+    // Auth navbar dynamique
+    // ----------------------------------------
+    function initAuth() {
+      try {
+        const raw  = sessionStorage.getItem('teranga_user');
+        const user = raw ? JSON.parse(raw) : null;
+
+        if (user) {
+          // Desktop
+          document.getElementById('navbar-auth-desktop').style.display = 'none';
+          const userDesktop = document.getElementById('navbar-user-desktop');
+          userDesktop.style.cssText = 'display:flex;align-items:center;gap:1rem;';
+          document.getElementById('navbar-prenom-desktop').textContent = user.prenom || user.nom || 'Compte';
+
+          if (user.role === 'admin') {
+            document.getElementById('navbar-espace-desktop').href = '/admin/dashboard.html';
+            document.getElementById('navbar-espace-desktop').textContent = 'Back office';
+          }
+
+          // Mobile
+          document.getElementById('mobile-auth').style.display = 'none';
+          document.getElementById('mobile-user').style.display  = 'flex';
+          document.getElementById('navbar-prenom-mobile').textContent = user.prenom || user.nom || 'Compte';
+
+          if (user.role === 'admin') {
+            document.getElementById('navbar-espace-mobile').href = '/admin/dashboard.html';
+            document.getElementById('navbar-espace-mobile').textContent = 'Back office';
+          }
+        }
+      } catch (_) {}
+    }
+
+    function logoutUser() {
+      sessionStorage.removeItem('teranga_user');
+      fetch('/api/auth/logout', { method: 'POST', credentials: 'include' })
+        .finally(() => window.location.reload());
+    }
+
+    // ----------------------------------------
+    // Hamburger menu mobile
+    // ----------------------------------------
+    document.getElementById('hamburger').addEventListener('click', function() {
+      const menu = document.getElementById('mobile-menu');
+      menu.classList.toggle('open');
+    });
+
+    // Fermer le menu mobile au clic sur un lien
+    document.querySelectorAll('#mobile-menu a').forEach(link => {
+      link.addEventListener('click', () => {
+        document.getElementById('mobile-menu').classList.remove('open');
+      });
+    });
+
+    // ----------------------------------------
+    // Navbar scroll shadow
+    // ----------------------------------------
+    window.addEventListener('scroll', function() {
+      const navbar = document.getElementById('navbar');
+      if (window.scrollY > 10) {
+        navbar.classList.add('navbar-scrolled');
+      } else {
+        navbar.classList.remove('navbar-scrolled');
+      }
+    });
+
+    // ----------------------------------------
+    // Init
+    // ----------------------------------------
+    initAuth();
+    renderFeaturedBiens();
+  </script>
+
+</body>
+</html>

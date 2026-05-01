@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conditions Générales d'Utilisation — Teranga Immo</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN v3 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Frontend CSS -->
+  <link rel="stylesheet" href="/frontend.css">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/js/settings-loader.js" defer></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gold:  { DEFAULT: '#B08D57', light: '#F0E6D3', hover: '#9A7A45' },
+            ink:   { DEFAULT: '#1C1C1C', 2: '#2D2D2D', 3: '#555555', 4: '#9B9B9B' },
+            cream: { DEFAULT: '#FAFAF8', 2: '#F5F3EE', 3: '#E8E6DE' }
+          },
+          fontFamily: {
+            heading: ['"Cormorant Garamond"', 'serif'],
+            body:    ['Inter', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    #mobile-menu { display: none; }
+    #mobile-menu.open { display: flex; }
+    .nav-link { position:relative; display:inline-block; padding:0.3rem 0.85rem; border-radius:999px; color:rgba(255,255,255,0.6); font-size:0.875rem; font-weight:500; transition:color 0.2s, background 0.2s; text-decoration:none; }
+    .nav-link::after { content:''; position:absolute; bottom:3px; left:50%; transform:translateX(-50%); width:0; height:1px; background:#B08D57; border-radius:2px; transition:width 0.25s ease; }
+    .nav-link:hover { color:#B08D57; }
+    .nav-link:hover::after { width:40%; }
+    .nav-link.nav-active { background:rgba(176,141,87,0.12); color:#B08D57; font-weight:600; }
+    .nav-link.nav-active::after { display:none; }
+    .nav-connexion { border:1px solid rgba(255,255,255,0.2); border-radius:999px; padding:0.3rem 1.1rem; color:rgba(255,255,255,0.7); font-size:0.875rem; font-weight:500; transition:border-color 0.25s, color 0.25s; background:transparent; text-decoration:none; display:inline-block; }
+    .nav-connexion:hover { border-color:#B08D57; color:#B08D57; }
+    .legal-section h2 { font-family: 'Cormorant Garamond', serif; color: #1C1C1C; font-size: 1.35rem; font-weight: 700; margin-bottom: 0.75rem; margin-top: 2.5rem; padding-bottom: 0.5rem; border-bottom: 1px solid #E8E6DE; }
+    .legal-section h3 { font-family: 'Inter', sans-serif; color: #1C1C1C; font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; margin-top: 1.5rem; }
+    .legal-section p, .legal-section li { color: #555555; font-size: 0.9375rem; line-height: 1.8; margin-bottom: 0.75rem; }
+    .legal-section ul { list-style: disc; padding-left: 1.5rem; margin-bottom: 1rem; }
+    .legal-section a { color: #B08D57; text-decoration: underline; }
+    .legal-section strong { color: #1C1C1C; font-weight: 600; }
+    .article-number { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: 50%; background: #F5EDD6; color: #9A7A45; font-weight: 700; font-size: 0.85rem; margin-right: 0.75rem; flex-shrink: 0; }
+  </style>
+</head>
+<body class="bg-cream font-body text-ink">
+
+  <!-- ===================== NAVBAR ===================== -->
+  <nav class="fixed top-0 left-0 right-0 z-50 h-[70px] flex items-center" style="background:#1C1C1C;border-bottom:1px solid rgba(255,255,255,0.08);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex items-center justify-between">
+
+      <!-- Logo -->
+      <a href="/index.html" class="flex items-center gap-2 text-white font-heading font-bold text-xl">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#B08D57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/>
+          <path d="M9 21V12h6v9"/>
+        </svg>
+        Teranga <span class="text-gold font-bold">Immo</span>
+      </a>
+
+      <!-- Liens desktop -->
+      <ul class="hidden md:flex items-center gap-6 text-sm font-medium text-white/60">
+        <li><a href="/index.html" class="nav-link">Accueil</a></li>
+        <li><a href="/listing.html" class="nav-link">Nos biens</a></li>
+        <li><a href="/apropos.html" class="nav-link">À propos</a></li>
+        <li><a href="/contact.html" class="nav-link">Contact</a></li>
+      </ul>
+
+      <!-- Auth desktop -->
+      <div class="hidden md:flex items-center gap-3" id="nav-auth-desktop">
+        <a href="/login.html" class="nav-connexion">Connexion</a>
+        <a href="/register.html" class="text-sm font-semibold bg-gold text-white px-5 py-2 rounded-full hover:bg-gold-hover transition-colors">S'inscrire</a>
+      </div>
+      <div class="hidden items-center gap-3" id="nav-user-desktop">
+        <span class="text-sm font-medium text-white/80" id="nav-username-d"></span>
+        <a href="/client/dashboard.html" class="text-sm font-medium text-gold hover:text-gold transition-colors">Mon espace</a>
+        <button onclick="logoutUser()" class="text-sm font-medium text-white/40 hover:text-white transition-colors">Déconnexion</button>
+      </div>
+
+      <!-- Hamburger mobile -->
+      <button id="hamburger-btn" class="md:hidden flex flex-col gap-1.5 p-2" aria-label="Menu">
+        <span class="block w-6 h-0.5 bg-white rounded"></span>
+        <span class="block w-6 h-0.5 bg-white rounded"></span>
+        <span class="block w-6 h-0.5 bg-white rounded"></span>
+      </button>
+    </div>
+
+    <!-- Menu mobile -->
+    <div id="mobile-menu" class="absolute top-[70px] left-0 right-0 flex-col px-6 py-4 gap-3 z-50" style="background:#1C1C1C;border-top:1px solid rgba(255,255,255,0.08);">
+      <a href="/index.html" class="block py-2 text-sm font-medium text-white/60 hover:text-gold transition-colors">Accueil</a>
+      <a href="/listing.html" class="block py-2 text-sm font-medium text-white/60 hover:text-gold transition-colors">Nos biens</a>
+      <a href="/apropos.html" class="block py-2 text-sm font-medium text-white/60 hover:text-gold transition-colors">À propos</a>
+      <a href="/contact.html" class="block py-2 text-sm font-medium text-white/60 hover:text-gold transition-colors">Contact</a>
+      <hr class="my-1" style="border-color:rgba(255,255,255,0.08);">
+      <div id="nav-auth-mobile">
+        <a href="/login.html" class="block py-2 text-sm font-medium text-white/70 hover:text-gold transition-colors">Connexion</a>
+        <a href="/register.html" class="inline-block mt-1 text-sm font-semibold bg-gold text-white px-5 py-2 rounded-full hover:bg-gold-hover transition-colors">S'inscrire</a>
+      </div>
+      <div id="nav-user-mobile" class="hidden">
+        <span class="block py-1 text-sm text-white/80" id="nav-username-m"></span>
+        <a href="/client/dashboard.html" class="block py-2 text-sm font-medium text-gold hover:text-gold transition-colors">Mon espace</a>
+        <button onclick="logoutUser()" class="block py-2 text-sm font-medium text-white/40 hover:text-white transition-colors">Déconnexion</button>
+      </div>
+    </div>
+  </nav>
+  <!-- ===================== FIN NAVBAR ===================== -->
+
+
+  <!-- ===================== HERO BANDEAU ===================== -->
+  <section class="pt-[70px]">
+    <div class="flex flex-col items-center justify-center text-center px-4"
+         style="min-height:220px; background: linear-gradient(135deg, #1C1C1C 0%, #2D2D2D 100%);">
+      <p class="text-white/50 text-sm mb-3">
+        <a href="/index.html" class="hover:text-white/80 transition-colors">Accueil</a>
+        <span class="mx-2">›</span>
+        <span class="text-white/80">CGU</span>
+      </p>
+      <h1 class="font-heading text-white text-4xl md:text-5xl font-bold mb-3">Conditions Générales d'Utilisation</h1>
+      <p class="text-white/60 text-base">Conditions régissant l'utilisation de la plateforme Teranga Immo</p>
+    </div>
+  </section>
+
+
+  <!-- ===================== CONTENU CGU ===================== -->
+  <main class="py-16 bg-cream">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="bg-white rounded-2xl shadow-sm p-8 md:p-12 legal-section">
+
+        <p class="text-ink-4 text-sm mb-6" style="border-left:3px solid #B08D57; padding-left:1rem; background:#FAFAF8;">
+          Dernière mise à jour : avril 2026 — Les présentes conditions sont applicables à compter de leur mise en ligne.
+        </p>
+
+        <p>
+          Les présentes Conditions Générales d'Utilisation (ci-après « CGU ») régissent l'accès et l'utilisation du site internet <strong>teranga-immo.sn</strong> (ci-après « la Plateforme ») exploité par Teranga Immo SARL (ci-après « Teranga Immo »). En accédant à la Plateforme, vous acceptez sans réserve les présentes CGU.
+        </p>
+
+        <!-- Article 1 -->
+        <h2><span class="article-number">1</span>Objet de la plateforme</h2>
+        <p>
+          La Plateforme <strong>teranga-immo.sn</strong> est une plateforme immobilière en ligne permettant aux utilisateurs de :
+        </p>
+        <ul>
+          <li>Consulter des annonces immobilières (vente et location de biens au Sénégal)</li>
+          <li>Effectuer des demandes de renseignements sur les biens présentés</li>
+          <li>Soumettre des demandes de réservation ou de visite auprès de l'agence</li>
+          <li>Prendre contact avec les conseillers Teranga Immo</li>
+          <li>Créer et gérer un compte utilisateur personnel</li>
+        </ul>
+        <p>
+          La Plateforme est destinée à un usage personnel et non commercial. Toute utilisation à des fins commerciales sans autorisation préalable de Teranga Immo est strictement interdite.
+        </p>
+
+        <!-- Article 2 -->
+        <h2><span class="article-number">2</span>Accès au service</h2>
+        <p>
+          L'accès à la Plateforme est ouvert à toute personne physique majeure ou personne morale. La consultation des annonces est libre et gratuite. Certaines fonctionnalités (envoi de demandes, suivi des réservations, messagerie) nécessitent la création d'un compte utilisateur.
+        </p>
+        <p>
+          Teranga Immo se réserve le droit de suspendre, restreindre ou supprimer l'accès à la Plateforme à tout moment et sans préavis, notamment en cas de maintenance, de mise à jour, ou de comportement frauduleux de la part d'un utilisateur.
+        </p>
+        <p>
+          L'utilisateur est responsable de disposer d'un équipement informatique et d'une connexion internet adaptés pour accéder à la Plateforme.
+        </p>
+
+        <!-- Article 3 -->
+        <h2><span class="article-number">3</span>Inscription et compte utilisateur</h2>
+        <p>
+          Pour accéder aux fonctionnalités avancées de la Plateforme, l'utilisateur doit créer un compte en fournissant des informations exactes, complètes et à jour. L'utilisateur s'engage à :
+        </p>
+        <ul>
+          <li>Fournir des informations véridiques lors de l'inscription</li>
+          <li>Maintenir à jour les informations de son compte</li>
+          <li>Conserver la confidentialité de ses identifiants de connexion</li>
+          <li>Informer immédiatement Teranga Immo de toute utilisation non autorisée de son compte</li>
+          <li>Ne pas céder ou partager son compte avec des tiers</li>
+        </ul>
+        <p>
+          Teranga Immo se réserve le droit de supprimer tout compte dont les informations s'avèrent inexactes, frauduleuses ou incomplètes.
+        </p>
+
+        <!-- Article 4 -->
+        <h2><span class="article-number">4</span>Demandes de réservation et de visite</h2>
+        <p>
+          Les demandes de réservation ou de visite soumises via la Plateforme ont un caractère <strong>non contractuel</strong> et ne constituent pas un engagement de vente ou de location de la part de Teranga Immo.
+        </p>
+        <p>
+          Toute demande est soumise à la validation de l'agence Teranga Immo. Un conseiller prendra contact avec l'utilisateur dans les meilleurs délais pour confirmer ou infirmer la disponibilité du bien et convenir des modalités de visite ou de transaction.
+        </p>
+        <p>
+          Le contrat définitif (promesse de vente, bail, etc.) sera établi séparément, conformément à la législation sénégalaise en vigueur.
+        </p>
+
+        <!-- Article 5 -->
+        <h2><span class="article-number">5</span>Exactitude des informations sur les biens</h2>
+        <p>
+          Les informations présentées sur les biens immobiliers (prix, superficie, localisation, photos, description) sont fournies à titre indicatif. Teranga Immo s'efforce de maintenir ces informations à jour, mais ne peut garantir leur exactitude absolue ou leur actualité à tout moment.
+        </p>
+        <p>
+          Les prix indiqués sont des prix de présentation et peuvent faire l'objet de négociations. La disponibilité des biens peut évoluer sans préavis.
+        </p>
+
+        <!-- Article 6 -->
+        <h2><span class="article-number">6</span>Comportement de l'utilisateur</h2>
+        <p>L'utilisateur s'engage à utiliser la Plateforme de manière licite et à ne pas :</p>
+        <ul>
+          <li>Diffuser des contenus illicites, diffamatoires, injurieux ou discriminatoires</li>
+          <li>Tenter d'accéder de manière non autorisée aux systèmes informatiques de la Plateforme</li>
+          <li>Utiliser des robots, scrapers ou tout outil automatisé pour collecter des données</li>
+          <li>Soumettre des demandes de réservation fictives ou frauduleuses</li>
+          <li>Usurper l'identité d'un tiers</li>
+          <li>Perturber le fonctionnement normal de la Plateforme</li>
+        </ul>
+        <p>
+          Tout manquement à ces obligations pourra entraîner la suspension immédiate du compte et des poursuites judiciaires.
+        </p>
+
+        <!-- Article 7 -->
+        <h2><span class="article-number">7</span>Propriété intellectuelle</h2>
+        <p>
+          L'ensemble du contenu de la Plateforme — textes, images, photographies, logos, graphismes, structure, code source — est la propriété exclusive de Teranga Immo SARL ou de ses partenaires, et est protégé par la législation sénégalaise et internationale sur la propriété intellectuelle.
+        </p>
+        <p>
+          Il est interdit de reproduire, copier, modifier, distribuer ou exploiter tout contenu de la Plateforme sans l'autorisation écrite préalable de Teranga Immo SARL. Les demandes d'autorisation doivent être adressées à <a href="mailto:contact@teranga-immo.sn">contact@teranga-immo.sn</a>.
+        </p>
+
+        <!-- Article 8 -->
+        <h2><span class="article-number">8</span>Limitation de responsabilité</h2>
+        <p>
+          Teranga Immo ne saurait être tenu responsable des dommages directs ou indirects résultant de :
+        </p>
+        <ul>
+          <li>L'utilisation ou l'impossibilité d'utiliser la Plateforme</li>
+          <li>Des erreurs ou omissions dans les informations fournies</li>
+          <li>L'accès à des sites tiers via des liens présents sur la Plateforme</li>
+          <li>Des interruptions de service dues à des cas de force majeure</li>
+          <li>Des actes malveillants de tiers (piratage, virus, etc.)</li>
+        </ul>
+        <p>
+          En tout état de cause, la responsabilité de Teranga Immo est limitée au montant des frais effectivement payés par l'utilisateur à Teranga Immo dans le cadre de l'utilisation de la Plateforme.
+        </p>
+
+        <!-- Article 9 -->
+        <h2><span class="article-number">9</span>Protection des données personnelles</h2>
+        <p>
+          Teranga Immo collecte et traite des données personnelles dans le cadre de l'utilisation de la Plateforme. Ces traitements sont effectués conformément à notre <a href="/confidentialite.html">Politique de confidentialité</a>, qui fait partie intégrante des présentes CGU.
+        </p>
+        <p>
+          L'utilisateur dispose de droits sur ses données personnelles (accès, rectification, suppression) qu'il peut exercer en contactant <a href="mailto:contact@teranga-immo.sn">contact@teranga-immo.sn</a>.
+        </p>
+
+        <!-- Article 10 -->
+        <h2><span class="article-number">10</span>Modification des CGU</h2>
+        <p>
+          Teranga Immo se réserve le droit de modifier les présentes CGU à tout moment. Les utilisateurs seront informés des modifications substantielles par notification sur la Plateforme ou par email. La poursuite de l'utilisation de la Plateforme après notification vaut acceptation des nouvelles CGU.
+        </p>
+
+        <!-- Article 11 -->
+        <h2><span class="article-number">11</span>Droit applicable et juridiction compétente</h2>
+        <p>
+          Les présentes CGU sont régies et interprétées conformément au <strong>droit sénégalais</strong>. En cas de litige relatif à l'interprétation ou à l'exécution des présentes CGU, les parties s'engagent à rechercher une solution amiable avant tout recours judiciaire.
+        </p>
+        <p>
+          À défaut de résolution amiable dans un délai de 30 jours à compter de la notification du litige, les tribunaux compétents de <strong>Dakar, Sénégal</strong> seront seuls habilités à connaître du différend.
+        </p>
+
+        <!-- Article 12 -->
+        <h2><span class="article-number">12</span>Contact</h2>
+        <p>
+          Pour toute question relative aux présentes CGU, vous pouvez contacter Teranga Immo :
+        </p>
+        <ul>
+          <li>Par email : <a href="mailto:contact@teranga-immo.sn">contact@teranga-immo.sn</a></li>
+          <li>Par téléphone : +221 77 000 00 00</li>
+          <li>Par courrier : Teranga Immo SARL, Point E, Dakar, Sénégal</li>
+          <li>Via notre <a href="/contact.html">formulaire de contact</a></li>
+        </ul>
+
+      </div>
+
+      <!-- Navigation liens légaux -->
+      <div class="mt-8 flex flex-wrap justify-center gap-4 text-sm">
+        <a href="/mentions-legales.html" class="text-gold hover:underline font-medium transition-colors">Mentions légales</a>
+        <span class="text-ink-4">·</span>
+        <a href="/confidentialite.html" class="text-gold hover:underline font-medium transition-colors">Politique de confidentialité</a>
+        <span class="text-ink-4">·</span>
+        <a href="/contact.html" class="text-gold hover:underline font-medium transition-colors">Nous contacter</a>
+      </div>
+    </div>
+  </main>
+  <!-- ===================== FIN CONTENU CGU ===================== -->
+
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer style="background:#1C1C1C;" class="border-t border-white/10 pt-16 pb-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+
+        <div>
+          <a href="/index.html" class="flex items-center gap-2 text-white font-heading font-bold text-xl mb-4">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#B08D57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/>
+              <path d="M9 21V12h6v9"/>
+            </svg>
+            Teranga <span class="text-gold">Immo</span>
+          </a>
+          <p class="text-white/50 text-sm leading-relaxed mb-6">
+            Votre partenaire immobilier de confiance au Sénégal depuis 2015.
+          </p>
+          <div class="flex gap-3">
+            <a href="#" class="w-9 h-9 rounded-full flex items-center justify-center bg-white/5 hover:bg-gold transition-colors" aria-label="Facebook">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="#B08D57"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+            </a>
+            <a href="#" class="w-9 h-9 rounded-full flex items-center justify-center bg-white/5 hover:bg-gold transition-colors" aria-label="Instagram">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B08D57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+            </a>
+            <a href="#" class="w-9 h-9 rounded-full flex items-center justify-center bg-white/5 hover:bg-gold transition-colors" aria-label="LinkedIn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="#B08D57"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-white font-semibold text-sm uppercase tracking-widest mb-5">Liens rapides</h4>
+          <ul class="space-y-2">
+            <li><a href="/index.html" class="text-white/50 text-sm hover:text-gold transition-colors">Accueil</a></li>
+            <li><a href="/listing.html" class="text-white/50 text-sm hover:text-gold transition-colors">Nos biens</a></li>
+            <li><a href="/apropos.html" class="text-white/50 text-sm hover:text-gold transition-colors">À propos</a></li>
+            <li><a href="/contact.html" class="text-white/50 text-sm hover:text-gold transition-colors">Contact</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-white font-semibold text-sm uppercase tracking-widest mb-5">Services</h4>
+          <ul class="space-y-2">
+            <li><a href="/listing.html?statut=%C3%A0%20vendre" class="text-white/50 text-sm hover:text-gold transition-colors">Achat</a></li>
+            <li><a href="/listing.html?statut=%C3%A0%20louer" class="text-white/50 text-sm hover:text-gold transition-colors">Location</a></li>
+            <li><a href="/contact.html" class="text-white/50 text-sm hover:text-gold transition-colors">Estimation</a></li>
+            <li><a href="/contact.html" class="text-white/50 text-sm hover:text-gold transition-colors">Conseil</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-white font-semibold text-sm uppercase tracking-widest mb-5">Contact</h4>
+          <ul class="space-y-3">
+            <li class="flex items-start gap-2 text-white/50 text-sm">
+              <svg class="mt-0.5 flex-shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B08D57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Point E, Dakar, Sénégal
+            </li>
+            <li class="flex items-center gap-2 text-white/50 text-sm">
+              <svg class="flex-shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B08D57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.56 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9a16 16 0 0 0 6.29 6.29l.83-.83a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              +221 77 000 00 00
+            </li>
+            <li class="flex items-center gap-2 text-white/50 text-sm">
+              <svg class="flex-shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B08D57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              contact@teranga-immo.sn
+            </li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- Copyright -->
+      <div class="border-t border-white/10 pt-8 text-center text-white/30 text-xs">
+        &copy; 2026 Teranga Immo. Tous droits réservés. —
+        <a href="/mentions-legales.html" class="hover:text-gold transition-colors">Mentions légales</a> ·
+        <a href="/cgu.html" class="text-gold hover:underline transition-colors">CGU</a> ·
+        <a href="/confidentialite.html" class="hover:text-gold transition-colors">Confidentialité</a>
+      </div>
+    </div>
+  </footer>
+  <!-- ===================== FIN FOOTER ===================== -->
+
+
+  <!-- ===================== JAVASCRIPT ===================== -->
+  <script>
+    (function () {
+      const raw = sessionStorage.getItem('teranga_user');
+      if (raw) {
+        try {
+          const user = JSON.parse(raw);
+          const name = user.prenom || user.nom || user.email || 'Mon compte';
+          document.getElementById('nav-auth-desktop').classList.add('hidden');
+          const ud = document.getElementById('nav-user-desktop');
+          ud.classList.remove('hidden');
+          ud.classList.add('flex');
+          document.getElementById('nav-username-d').textContent = name;
+          document.getElementById('nav-auth-mobile').classList.add('hidden');
+          const um = document.getElementById('nav-user-mobile');
+          um.classList.remove('hidden');
+          document.getElementById('nav-username-m').textContent = name;
+        } catch (e) { /* ignore */ }
+      }
+    })();
+
+    function logoutUser() {
+      sessionStorage.removeItem('teranga_user');
+      fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).finally(() => {
+        window.location.href = '/index.html';
+      });
+    }
+
+    document.getElementById('hamburger-btn').addEventListener('click', function () {
+      document.getElementById('mobile-menu').classList.toggle('open');
+    });
+  </script>
+
+</body>
+</html>

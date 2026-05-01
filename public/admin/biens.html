@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Biens — Teranga Immo Admin</title>
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/admin/admin.css" />
+</head>
+<body>
+
+<div class="admin-layout">
+
+  <!-- ══════════════ SIDEBAR ══════════════ -->
+  <aside class="sidebar">
+    <a href="/admin/dashboard.html" class="sidebar-logo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+      Teranga <span>Admin</span>
+    </a>
+
+    <nav class="sidebar-nav">
+      <a href="/admin/dashboard.html">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+          <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+        </svg>
+        Dashboard
+      </a>
+      <a href="/admin/biens.html">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        Biens
+      </a>
+      <a href="/admin/reservations.html">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        Réservations
+      </a>
+      <a href="/admin/clients.html">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        Clients
+      </a>
+      <a href="/admin/messages.html">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Messages
+      </a>
+      <a href="/admin/contacts.html">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        Formulaire contact
+      </a>
+      <a href="/admin/cms.html">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+        </svg>
+        CMS
+      </a>
+      <a href="/admin/users.html">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Utilisateurs
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="btn btn-secondary" style="width:100%;" id="btn-logout">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        Déconnexion
+      </button>
+    </div>
+  </aside>
+
+  <!-- ══════════════ MAIN ══════════════ -->
+  <main class="admin-main">
+
+    <!-- Top bar -->
+    <div class="admin-topbar">
+      <h1>Gestion des biens</h1>
+      <a href="/api/export/biens" class="btn btn-secondary" style="font-size:0.82rem;padding:0.4rem 1rem;text-decoration:none;" download>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Exporter CSV
+      </a>
+      <button class="btn btn-primary" id="btn-add-bien">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        Ajouter un bien
+      </button>
+    </div>
+
+    <!-- Barre de recherche -->
+    <div class="search-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input type="text" id="search-input" placeholder="Rechercher par titre ou localisation…" />
+    </div>
+
+    <!-- Table -->
+    <div class="table-container">
+      <div class="table-header">
+        <span class="table-title" id="table-count">Tous les biens</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Image</th>
+            <th>Titre</th>
+            <th>Type</th>
+            <th>Prix</th>
+            <th>Statut</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-biens">
+          <tr><td colspan="7" class="table-empty">Chargement…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+</div>
+
+<!-- ══════════════ MODAL BIEN ══════════════ -->
+<div class="modal-backdrop" id="modal-backdrop" role="none" aria-hidden="true">
+  <div class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="admin-modal-header">
+      <h2 id="modal-title">Ajouter un bien</h2>
+      <button class="modal-close-btn" id="modal-close" aria-label="Fermer">✕</button>
+    </div>
+
+    <form id="form-bien" novalidate>
+      <div class="admin-modal-body">
+        <div class="field-grid">
+
+          <div class="field-group field-full">
+            <label class="field-label" for="f-titre">Titre</label>
+            <input class="field-input" type="text" id="f-titre" name="titre" required placeholder="Ex : Villa F5 Almadies" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="f-type">Type</label>
+            <select class="field-select" id="f-type" name="type" required>
+              <option value="">— Choisir —</option>
+              <option value="appartement">Appartement</option>
+              <option value="villa">Villa</option>
+              <option value="maison">Maison</option>
+              <option value="terrain">Terrain</option>
+              <option value="bureau">Bureau</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="f-statut">Statut</label>
+            <select class="field-select" id="f-statut" name="statut" required>
+              <option value="">— Choisir —</option>
+              <option value="à vendre">À vendre</option>
+              <option value="à louer">À louer</option>
+              <option value="vendu">Vendu</option>
+              <option value="loué">Loué</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="f-prix">Prix (FCFA)</label>
+            <input class="field-input" type="number" id="f-prix" name="prix" required placeholder="Ex : 75000000" min="0" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="f-superficie">Superficie (m²)</label>
+            <input class="field-input" type="number" id="f-superficie" name="superficie" placeholder="Ex : 120" min="0" />
+          </div>
+
+          <div class="field-group field-full">
+            <label class="field-label" for="f-localisation">Localisation</label>
+            <input class="field-input" type="text" id="f-localisation" name="localisation" required placeholder="Ex : Dakar, Plateau" />
+          </div>
+
+          <div class="field-group field-full">
+            <label class="field-label" for="f-description">Description</label>
+            <textarea class="field-textarea" id="f-description" name="description" rows="4" placeholder="Décrivez le bien…"></textarea>
+          </div>
+
+          <!-- Composition du bien (pièces) -->
+          <div class="field-group field-full">
+            <label class="field-label">Composition du bien <span style="color:var(--text-secondary);font-weight:400;font-size:0.78rem;">(optionnel)</span></label>
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:0.6rem;margin-top:0.4rem;">
+              <div>
+                <label class="field-label" for="f-chambres" style="font-size:0.74rem;">Chambres</label>
+                <input class="field-input" type="number" id="f-chambres" name="nb_chambres" min="0" max="99" placeholder="—" />
+              </div>
+              <div>
+                <label class="field-label" for="f-sdb" style="font-size:0.74rem;">Salles de bain</label>
+                <input class="field-input" type="number" id="f-sdb" name="nb_sdb" min="0" max="99" placeholder="—" />
+              </div>
+              <div>
+                <label class="field-label" for="f-salons" style="font-size:0.74rem;">Salons</label>
+                <input class="field-input" type="number" id="f-salons" name="nb_salons" min="0" max="99" placeholder="—" />
+              </div>
+              <div>
+                <label class="field-label" for="f-cuisines" style="font-size:0.74rem;">Cuisines</label>
+                <input class="field-input" type="number" id="f-cuisines" name="nb_cuisines" min="0" max="99" placeholder="—" />
+              </div>
+              <div>
+                <label class="field-label" for="f-garages" style="font-size:0.74rem;">Garages</label>
+                <input class="field-input" type="number" id="f-garages" name="nb_garages" min="0" max="99" placeholder="—" />
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group field-full">
+            <label class="field-label" for="f-video-url">URL Vidéo / Visite virtuelle</label>
+            <input class="field-input" type="url" id="f-video-url" name="video_url" placeholder="https://www.youtube.com/watch?v=..." />
+            <small style="color:var(--text-secondary);font-size:0.75rem;">YouTube, Vimeo, ou lien de visite virtuelle (optionnel)</small>
+          </div>
+
+          <div class="field-group field-full">
+            <label class="field-label" for="f-image">Photo principale</label>
+            <input class="field-input" type="file" id="f-image" name="image" accept="image/*" />
+            <div class="img-preview-wrap" id="img-preview-wrap">
+              <span class="img-preview-placeholder">Aperçu de l'image</span>
+            </div>
+          </div>
+
+          <!-- ── Galerie de photos supplémentaires ── -->
+          <div class="field-group field-full" id="gallery-section" style="display:none;">
+            <label class="field-label">Photos supplémentaires</label>
+            <div id="gallery-thumbs-admin" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;min-height:40px;"></div>
+            <label class="btn btn-secondary" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:0.85rem;padding:0.4rem 0.9rem;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Ajouter des photos
+              <input type="file" id="f-extra-photos" accept="image/*" multiple style="display:none;" />
+            </label>
+            <p style="font-size:0.78rem;color:var(--text-secondary);margin-top:6px;">Les photos sont ajoutées immédiatement. Cliquez sur ✕ pour en supprimer une.</p>
+          </div>
+
+          <style>
+            .gallery-thumb-item {
+              position: relative;
+              width: 80px;
+              height: 80px;
+              border-radius: 6px;
+              overflow: hidden;
+              border: 2px solid var(--border-color);
+              background: #f0f0f0;
+            }
+            .gallery-thumb-item img {
+              width: 100%;
+              height: 100%;
+              object-fit: cover;
+              display: block;
+            }
+            .gallery-thumb-item .thumb-del {
+              display: none;
+              position: absolute;
+              top: 3px;
+              right: 3px;
+              width: 20px;
+              height: 20px;
+              background: #e53e3e;
+              color: #fff;
+              border: none;
+              border-radius: 50%;
+              font-size: 12px;
+              line-height: 20px;
+              text-align: center;
+              cursor: pointer;
+              padding: 0;
+            }
+            .gallery-thumb-item:hover .thumb-del { display: block; }
+          </style>
+
+        </div>
+      </div>
+
+      <div class="admin-modal-footer">
+        <button type="button" class="btn btn-secondary" id="btn-cancel">Annuler</button>
+        <button type="submit" class="btn btn-primary" id="btn-submit">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ══════════════ JS ══════════════ -->
+<script src="/js/utils.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/auth.js"></script>
+<script>
+  // ── Lien actif sidebar ──
+  (function setActiveNav() {
+    const path = window.location.pathname;
+    document.querySelectorAll('.sidebar-nav a').forEach(function(a) {
+      if (a.getAttribute('href') === path || path.includes('biens')) {
+        if (a.getAttribute('href').includes('biens')) a.classList.add('active');
+      }
+    });
+  })();
+
+  // ── Pagination ──
+  const PAGE_SIZE = 15;
+  let currentPage = 1;
+
+  function paginate(list) {
+    const total = list.length;
+    const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    currentPage = Math.min(currentPage, pages);
+    const start = (currentPage - 1) * PAGE_SIZE;
+    return { slice: list.slice(start, start + PAGE_SIZE), total, pages };
+  }
+
+  function renderPagination(total, pages, containerId) {
+    let el = document.getElementById(containerId);
+    if (!el) {
+      el = document.createElement('div');
+      el.id = containerId;
+      el.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:0.75rem 1rem;border-top:1px solid var(--border-color);font-size:0.85rem;';
+      document.querySelector('.table-container').appendChild(el);
+    }
+    if (pages <= 1) { el.innerHTML = ''; return; }
+    const info = `<span style="color:var(--text-secondary);">Page ${currentPage} / ${pages} — ${total} élément${total > 1 ? 's' : ''}</span>`;
+    const prev = `<button onclick="goPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} class="btn btn-secondary" style="padding:0.3rem 0.8rem;">←</button>`;
+    const next = `<button onclick="goPage(${currentPage + 1})" ${currentPage === pages ? 'disabled' : ''} class="btn btn-secondary" style="padding:0.3rem 0.8rem;">→</button>`;
+    el.innerHTML = info + `<div style="display:flex;gap:0.5rem;">${prev}${next}</div>`;
+  }
+
+  function goPage(p) { currentPage = p; filterAndRender(document.getElementById('search-input').value); }
+
+  // ── État global ──
+  let allBiens     = [];
+  let editingId    = null;
+  let statutFilter = '';
+
+  // ── Init ──
+  document.addEventListener('DOMContentLoaded', async function () {
+    Auth.requireAuth('admin');
+
+    document.getElementById('btn-logout').addEventListener('click', function () { Auth.logout(); });
+    document.getElementById('btn-add-bien').addEventListener('click', openAddModal);
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    document.getElementById('btn-cancel').addEventListener('click', closeModal);
+    document.getElementById('modal-backdrop').addEventListener('click', function (e) {
+      if (e.target === this) closeModal();
+    });
+
+    document.getElementById('search-input').addEventListener('input', function () {
+      filterAndRender(this.value);
+    });
+
+    document.getElementById('form-bien').addEventListener('submit', submitBienForm);
+
+    document.getElementById('f-image').addEventListener('change', function () {
+      previewImage(this);
+    });
+
+    document.getElementById('f-extra-photos').addEventListener('change', async function () {
+      if (!editingId) {
+        Utils.showToast('Enregistrez d\'abord le bien avant d\'ajouter des photos supplémentaires.', 'error');
+        this.value = '';
+        return;
+      }
+      const files = Array.from(this.files);
+      await uploadExtraPhotos(files);
+      this.value = '';
+    });
+
+    await loadBiens();
+
+    // Filtre par statut depuis l'URL (ex: ?statut=à+vendre)
+    const urlParams = new URLSearchParams(window.location.search);
+    const statutParam = urlParams.get('statut');
+    if (statutParam) {
+      statutFilter = statutParam;
+      filterAndRender(document.getElementById('search-input').value);
+    }
+  });
+
+  // ── Chargement des biens ──
+  async function loadBiens() {
+    try {
+      const res = await Api.get('/api/biens?all=1');
+      allBiens  = res.data || [];
+      filterAndRender('');
+    } catch (err) {
+      console.error(err);
+      Utils.showToast('Erreur lors du chargement des biens', 'error');
+    }
+  }
+
+  // ── Filtre + rendu ──
+  function filterAndRender(query) {
+    const q    = (query || '').toLowerCase().trim();
+    currentPage = 1;
+    let list = q
+      ? allBiens.filter(function(b) {
+          return (b.titre        || '').toLowerCase().includes(q) ||
+                 (b.localisation || '').toLowerCase().includes(q);
+        })
+      : allBiens;
+
+    if (statutFilter) {
+      list = list.filter(function(b) { return b.statut === statutFilter; });
+    }
+
+    const { slice, total, pages } = paginate(list);
+    document.getElementById('table-count').textContent =
+      (statutFilter ? statutFilter + ' — ' : '') + total + ' bien' + (total > 1 ? 's' : '');
+    renderTable(slice);
+    renderPagination(total, pages, 'biens-pagination');
+  }
+
+  // ── Rendu tableau ──
+  function renderTable(list) {
+    const tbody = document.getElementById('tbody-biens');
+
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="table-empty">Aucun bien trouvé</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map(function(b) {
+      const imgSrc = b.image || '';
+      const imgTag = imgSrc
+        ? '<img src="' + escHtml(imgSrc) + '" alt="" class="table-img" />'
+        : '<div class="table-img"></div>';
+
+      const statut   = b.statut || '';
+      const badgeCls = getBadgeClassBien(statut);
+      const prix     = Utils.formatPrix ? Utils.formatPrix(b.prix) : (b.prix + ' FCFA');
+      const date     = Utils.formatDate ? Utils.formatDate(b.date_ajout) : (b.date_ajout || '—');
+
+      return '<tr>' +
+        '<td>' + imgTag + '</td>' +
+        '<td style="font-weight:500;">' + escHtml(b.titre || '—') + '</td>' +
+        '<td>' + escHtml(b.type || '—') + '</td>' +
+        '<td style="white-space:nowrap;">' + prix + '</td>' +
+        '<td><span class="badge ' + badgeCls + '">' + escHtml(statut) + '</span></td>' +
+        '<td style="white-space:nowrap;">' + date + '</td>' +
+        '<td>' +
+          '<div class="actions-cell">' +
+            '<button class="action-btn action-btn-edit" onclick="openEditModal(' + b.id + ')">Modifier</button>' +
+            '<button class="action-btn action-btn-delete" onclick="deleteBien(' + b.id + ')">Supprimer</button>' +
+          '</div>' +
+        '</td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  // ── Aperçu image ──
+  function previewImage(input) {
+    const wrap = document.getElementById('img-preview-wrap');
+    if (input.files && input.files[0]) {
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        wrap.innerHTML = '<img src="' + e.target.result + '" alt="Aperçu" />';
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+  }
+
+  // ── Ouvrir modal ajout ──
+  function openAddModal() {
+    editingId = null;
+    document.getElementById('modal-title').textContent = 'Ajouter un bien';
+    document.getElementById('btn-submit').textContent  = 'Enregistrer';
+    document.getElementById('gallery-section').style.display = 'none';
+    resetForm();
+    openModal();
+  }
+
+  // ── Ouvrir modal modification ──
+  async function openEditModal(id) {
+    editingId = id;
+    document.getElementById('modal-title').textContent = 'Modifier le bien';
+    document.getElementById('btn-submit').textContent  = 'Mettre à jour';
+    resetForm();
+
+    try {
+      const res  = await Api.get('/api/biens/' + id);
+      const bien = res.data;
+
+      document.getElementById('f-titre').value        = bien.titre        || '';
+      document.getElementById('f-type').value         = bien.type         || '';
+      document.getElementById('f-statut').value       = bien.statut       || '';
+      document.getElementById('f-prix').value         = bien.prix         || '';
+      document.getElementById('f-superficie').value   = bien.superficie   || '';
+      document.getElementById('f-localisation').value = bien.localisation || '';
+      document.getElementById('f-description').value  = bien.description  || '';
+      document.getElementById('f-video-url').value    = bien.video_url    || '';
+      document.getElementById('f-chambres').value     = bien.nb_chambres != null ? bien.nb_chambres : '';
+      document.getElementById('f-sdb').value          = bien.nb_sdb       != null ? bien.nb_sdb      : '';
+      document.getElementById('f-salons').value       = bien.nb_salons    != null ? bien.nb_salons   : '';
+      document.getElementById('f-cuisines').value     = bien.nb_cuisines  != null ? bien.nb_cuisines : '';
+      document.getElementById('f-garages').value      = bien.nb_garages   != null ? bien.nb_garages  : '';
+
+      // Aperçu de l'image existante
+      if (bien.image) {
+        document.getElementById('img-preview-wrap').innerHTML =
+          '<img src="' + escHtml(bien.image) + '" alt="Aperçu actuel" />';
+      }
+
+      // Galerie de photos supplémentaires
+      document.getElementById('gallery-section').style.display = 'block';
+      renderGalleryThumbs(bien.photos || []);
+
+      openModal();
+    } catch (err) {
+      console.error(err);
+      Utils.showToast('Erreur lors du chargement du bien', 'error');
+    }
+  }
+
+  // ── Rendu des vignettes de galerie ──
+  function renderGalleryThumbs(photos) {
+    const container = document.getElementById('gallery-thumbs-admin');
+    if (!photos.length) {
+      container.innerHTML = '<span style="font-size:0.8rem;color:var(--text-secondary);">Aucune photo supplémentaire</span>';
+      return;
+    }
+    container.innerHTML = photos.map(function(p) {
+      return '<div class="gallery-thumb-item" data-photo-id="' + p.id + '">' +
+        '<img src="' + escHtml(p.url) + '" alt="Photo" />' +
+        '<button type="button" class="thumb-del" onclick="deleteGalleryPhoto(' + p.id + ', this)" title="Supprimer">✕</button>' +
+        '</div>';
+    }).join('');
+  }
+
+  // ── Supprimer une photo de la galerie ──
+  async function deleteGalleryPhoto(photoId, btn) {
+    if (!editingId) return;
+    btn.disabled = true;
+    try {
+      await Api.delete('/api/biens/' + editingId + '/photos/' + photoId);
+      const item = document.querySelector('.gallery-thumb-item[data-photo-id="' + photoId + '"]');
+      if (item) item.remove();
+      const container = document.getElementById('gallery-thumbs-admin');
+      if (!container.querySelector('.gallery-thumb-item')) {
+        container.innerHTML = '<span style="font-size:0.8rem;color:var(--text-secondary);">Aucune photo supplémentaire</span>';
+      }
+      Utils.showToast('Photo supprimée', 'success');
+    } catch (err) {
+      console.error(err);
+      Utils.showToast('Erreur lors de la suppression', 'error');
+      btn.disabled = false;
+    }
+  }
+
+  // ── Upload de photos supplémentaires ──
+  async function uploadExtraPhotos(files) {
+    if (!editingId || !files.length) return;
+    for (const file of files) {
+      try {
+        const fd = new FormData();
+        fd.append('photo', file);
+        const res = await Api.postForm('/api/biens/' + editingId + '/photos', fd);
+        if (res && res.data) {
+          const container = document.getElementById('gallery-thumbs-admin');
+          // Retirer le message "aucune photo" si présent
+          const emptyMsg = container.querySelector('span');
+          if (emptyMsg) emptyMsg.remove();
+          const div = document.createElement('div');
+          div.className = 'gallery-thumb-item';
+          div.dataset.photoId = res.data.id;
+          div.innerHTML =
+            '<img src="' + escHtml(res.data.url) + '" alt="Photo" />' +
+            '<button type="button" class="thumb-del" onclick="deleteGalleryPhoto(' + res.data.id + ', this)" title="Supprimer">✕</button>';
+          container.appendChild(div);
+        }
+      } catch (err) {
+        console.error(err);
+        Utils.showToast('Erreur lors de l\'upload : ' + file.name, 'error');
+      }
+    }
+    Utils.showToast('Photos ajoutées', 'success');
+  }
+
+  // ── Soumettre le formulaire ──
+  async function submitBienForm(e) {
+    e.preventDefault();
+
+    const form    = document.getElementById('form-bien');
+    const btnSave = document.getElementById('btn-submit');
+    btnSave.disabled    = true;
+    btnSave.textContent = 'Enregistrement…';
+
+    try {
+      const formData = new FormData(form);
+
+      if (editingId) {
+        await Api.putForm('/api/biens/' + editingId, formData);
+        Utils.showToast('Bien modifié avec succès', 'success');
+      } else {
+        await Api.postForm('/api/biens', formData);
+        Utils.showToast('Bien ajouté avec succès', 'success');
+      }
+
+      closeModal();
+      await loadBiens();
+    } catch (err) {
+      console.error(err);
+      Utils.showToast(err.message || 'Erreur lors de l\'enregistrement', 'error');
+    } finally {
+      btnSave.disabled    = false;
+      btnSave.textContent = editingId ? 'Mettre à jour' : 'Enregistrer';
+    }
+  }
+
+  // ── Supprimer un bien ──
+  async function deleteBien(id) {
+    if (!confirm('Supprimer ce bien ? Cette action est irréversible.')) return;
+
+    try {
+      await Api.delete('/api/biens/' + id);
+      Utils.showToast('Bien supprimé', 'success');
+      await loadBiens();
+    } catch (err) {
+      console.error(err);
+      Utils.showToast(err.message || 'Erreur lors de la suppression', 'error');
+    }
+  }
+
+  // ── Modal helpers ──
+  function openModal()  {
+    const el = document.getElementById('modal-backdrop');
+    el.classList.add('open');
+    el.removeAttribute('aria-hidden');
+  }
+  function closeModal() {
+    const el = document.getElementById('modal-backdrop');
+    el.classList.remove('open');
+    el.setAttribute('aria-hidden', 'true');
+  }
+
+  function resetForm() {
+    document.getElementById('form-bien').reset();
+    document.getElementById('img-preview-wrap').innerHTML =
+      '<span class="img-preview-placeholder">Aperçu de l\'image</span>';
+    document.getElementById('gallery-thumbs-admin').innerHTML =
+      '<span style="font-size:0.8rem;color:var(--text-secondary);">Aucune photo supplémentaire</span>';
+  }
+
+  // ── Badge statut bien ──
+  function getBadgeClassBien(statut) {
+    const map = {
+      'à vendre': 'badge--vente',
+      'à louer':  'badge--location',
+      'vendu':    'badge--vendu',
+      'loué':     'badge--loue'
+    };
+    return map[statut] || 'badge--vente';
+  }
+
+  // ── Échappement HTML ──
+  function escHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+</script>
+<script src="/js/admin-ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mes favoris — Teranga Immo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="client.css" />
+  <style>
+    /* ── Cartes favoris ── */
+    .fav-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1.5rem;
+    }
+
+    .fav-card {
+      background: var(--surface-2);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+      transition: box-shadow 0.2s, transform 0.2s, border-color 0.2s;
+      display: flex;
+      flex-direction: column;
+      will-change: transform;
+    }
+
+    .fav-card:hover {
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+      transform: translateY(-2px);
+      border-color: var(--gold);
+    }
+
+    .fav-card__img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .fav-card__img-placeholder {
+      width: 100%;
+      height: 190px;
+      background: var(--surface-3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-3);
+    }
+
+    .fav-card__body {
+      padding: 1rem 1.1rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .fav-card__header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .fav-card__titre {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+      flex: 1;
+    }
+
+    .fav-card__meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem 0.9rem;
+      font-size: 0.82rem;
+      color: var(--text-2);
+      margin-top: 0.15rem;
+    }
+
+    .fav-card__prix {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-top: 0.2rem;
+    }
+
+    .fav-card__actions {
+      display: flex;
+      gap: 0.6rem;
+      padding: 0.75rem 1.1rem 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .fav-card__actions .btn {
+      flex: 1;
+      text-align: center;
+      font-size: 0.82rem;
+      padding: 0.45rem 0.75rem;
+    }
+
+    .btn-retirer {
+      background: transparent;
+      color: var(--danger, #ef4444);
+      border: 1px solid var(--danger, #ef4444);
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .btn-retirer:hover {
+      background: var(--danger, #ef4444);
+      color: #fff;
+    }
+
+    .btn-retirer:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* ── Badges statut biens ── */
+    .badge--vendre   { background: rgba(16,185,129,0.15); color: #6ee7b7; }
+    .badge--louer    { background: rgba(59,130,246,0.15); color: #93c5fd; }
+    .badge--vendu,
+    .badge--loue     { background: var(--surface-3); color: var(--text-3); }
+
+    /* ── Empty state ── */
+    .empty-state {
+      text-align: center;
+      padding: 3.5rem 1rem;
+      color: var(--text-2);
+    }
+
+    .empty-state svg {
+      margin: 0 auto 1.25rem;
+      display: block;
+      color: var(--text-3);
+    }
+
+    .empty-state h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+
+    .empty-state p {
+      font-size: 0.9rem;
+      max-width: 360px;
+      margin: 0 auto 1.5rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Topnav -->
+  <nav class="client-nav">
+    <a href="/index.html" class="client-nav__logo">
+      Teranga<span>Immo</span>
+    </a>
+    <div class="client-nav__links">
+      <a href="dashboard.html" class="client-nav__link" id="nav-dashboard">Dashboard</a>
+      <a href="reservations.html" class="client-nav__link" id="nav-reservations">Mes réservations</a>
+      <a href="favoris.html" class="client-nav__link active" id="nav-favoris">Mes favoris</a>
+      <a href="messages.html" class="client-nav__link" id="nav-messages">Mes messages</a>
+      <a href="profil.html" class="client-nav__link" id="nav-profil">Mon profil</a>
+    </div>
+    <div class="client-nav__user">
+      <div style="position:relative;display:inline-block;">
+        <button id="btn-notif" style="background:none;border:none;cursor:pointer;padding:0.3rem;color:var(--text-2);position:relative;" title="Notifications">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span id="notif-badge" style="display:none;position:absolute;top:-2px;right:-2px;background:#ef4444;color:#fff;border-radius:999px;font-size:0.62rem;font-weight:700;min-width:16px;height:16px;line-height:16px;text-align:center;padding:0 3px;"></span>
+        </button>
+        <!-- Dropdown notifications -->
+        <div id="notif-dropdown" style="display:none;position:absolute;right:0;top:calc(100% + 8px);width:320px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,0.5);z-index:100;max-height:400px;overflow-y:auto;">
+          <div style="padding:0.85rem 1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-weight:700;font-size:0.9rem;color:var(--text);">Notifications</span>
+            <button id="btn-marquer-lues" style="font-size:0.75rem;color:var(--gold);background:none;border:none;cursor:pointer;">Tout marquer lu</button>
+          </div>
+          <div id="notif-list" style="padding:0.5rem 0;">
+            <div style="padding:1.5rem;text-align:center;color:var(--text-3);font-size:0.85rem;">Chargement…</div>
+          </div>
+        </div>
+      </div>
+      <span id="nav-prenom">—</span>
+      <button class="btn btn-secondary" id="btn-logout" style="padding:0.4rem 0.9rem;font-size:0.8rem;">Déconnexion</button>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="client-main">
+
+    <h1 class="client-page-title">
+      Mes favoris
+      <span class="count-badge" id="fav-count">0</span>
+    </h1>
+    <p class="client-page-sub">Retrouvez ici tous les biens que vous avez mis en favoris.</p>
+
+    <!-- Liste -->
+    <div id="fav-container">
+      <div class="empty-state" id="loading-state">
+        <p>Chargement…</p>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="/js/utils.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script>
+    /* ── State ── */
+    let favoris = [];
+
+    /* ── Helpers ── */
+    function escHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function formatPrix(prix) {
+      if (!prix && prix !== 0) return '—';
+      if (window.Utils && Utils.formatPrix) return Utils.formatPrix(prix);
+      return Number(prix).toLocaleString('fr-FR') + ' FCFA';
+    }
+
+    function bienBadgeClass(statut) {
+      const s = (statut || '').toLowerCase();
+      if (s === 'à vendre' || s === 'a vendre') return 'badge--vendre';
+      if (s === 'à louer'  || s === 'a louer')  return 'badge--louer';
+      if (s === 'vendu')  return 'badge--vendu';
+      if (s === 'loué' || s === 'loue') return 'badge--loue';
+      return '';
+    }
+
+    function buildCard(b) {
+      const imgHtml = b.image
+        ? `<img class="fav-card__img" src="${escHtml(b.image)}" alt="${escHtml(b.titre || '')}" loading="lazy" />`
+        : `<div class="fav-card__img-placeholder">
+             <svg width="40" height="40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+               <polyline stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" points="9 22 9 12 15 12 15 22"/>
+             </svg>
+           </div>`;
+
+      const prix = formatPrix(b.prix);
+      const statut = escHtml(b.statut || '—');
+      const type = escHtml(b.type || '—');
+      const surface = b.surface ? `${escHtml(String(b.surface))} m²` : null;
+
+      return `
+        <div class="fav-card" id="fav-card-${escHtml(String(b.id))}">
+          ${imgHtml}
+          <div class="fav-card__body">
+            <div class="fav-card__header">
+              <div class="fav-card__titre">${escHtml(b.titre || 'Bien sans titre')}</div>
+              <span class="badge ${bienBadgeClass(b.statut)}" style="white-space:nowrap;">${statut}</span>
+            </div>
+            <div class="fav-card__meta">
+              ${b.localisation ? `<span>📍 ${escHtml(b.localisation)}</span>` : ''}
+              <span>🏠 ${type}</span>
+              ${surface ? `<span>📐 ${surface}</span>` : ''}
+            </div>
+            <div class="fav-card__prix">${escHtml(prix)}</div>
+          </div>
+          <div class="fav-card__actions">
+            <a href="/bien.html?id=${escHtml(String(b.id))}" class="btn btn-primary">Voir le bien</a>
+            <button
+              class="btn btn-retirer"
+              id="btn-retirer-${escHtml(String(b.id))}"
+              onclick="retirerFavori(${escHtml(String(b.id))})"
+              title="Retirer des favoris"
+            >
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                <line x1="4" y1="4" x2="20" y2="20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              Retirer
+            </button>
+          </div>
+        </div>`;
+    }
+
+    function renderFavoris() {
+      const container = document.getElementById('fav-container');
+      document.getElementById('fav-count').textContent = favoris.length;
+
+      if (favoris.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <svg width="64" height="64" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+            </svg>
+            <h3>Aucun favori pour le moment</h3>
+            <p>Vous n'avez pas encore de biens favoris. Parcourez nos biens et ajoutez-en à vos favoris !</p>
+            <a href="/index.html" class="btn btn-primary">Parcourir les biens</a>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = `<div class="fav-grid">${favoris.map(buildCard).join('')}</div>`;
+    }
+
+    /* ── Retirer un favori (sans reload) ── */
+    async function retirerFavori(bienId) {
+      const btn = document.getElementById('btn-retirer-' + bienId);
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '…';
+      }
+
+      try {
+        await Api.delete('/api/favoris/' + bienId);
+        // Retirer du tableau local et re-render
+        const idx = favoris.findIndex(b => b.id === bienId || b.id === String(bienId));
+        if (idx !== -1) favoris.splice(idx, 1);
+        renderFavoris();
+        Utils.showToast('Bien retiré de vos favoris', 'success');
+      } catch (err) {
+        Utils.showToast(err.message || 'Erreur lors de la suppression', 'error');
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = `
+            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+              <line x1="4" y1="4" x2="20" y2="20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            Retirer`;
+        }
+      }
+    }
+
+    /* ── Init ── */
+    document.addEventListener('DOMContentLoaded', async () => {
+      Auth.requireAuth('client');
+
+      // User info
+      const user = Auth.getUser();
+      if (user) {
+        document.getElementById('nav-prenom').textContent = user.prenom || user.nom || 'Client';
+      }
+
+      // Logout
+      document.getElementById('btn-logout').addEventListener('click', () => {
+        Auth.logout();
+      });
+
+      // Charger les favoris
+      try {
+        const res = await Api.get('/api/favoris');
+        favoris = res.data || [];
+        renderFavoris();
+      } catch (err) {
+        document.getElementById('fav-container').innerHTML = `
+          <div class="empty-state">
+            <p>Erreur lors du chargement de vos favoris. Veuillez réessayer.</p>
+          </div>`;
+        console.error('[favoris]', err);
+        if (window.Utils) Utils.showToast('Impossible de charger vos favoris.', 'error');
+      }
+
+      // ── Notifications ──
+      loadNotifications();
+    });
+
+    // ── Notifications ──
+    async function loadNotifications() {
+      try {
+        const res = await Api.get('/api/notifications');
+        const badge = document.getElementById('notif-badge');
+        const list = document.getElementById('notif-list');
+        if (res.non_lues > 0) {
+          badge.style.display = 'block';
+          badge.textContent = res.non_lues > 9 ? '9+' : res.non_lues;
+        } else {
+          badge.style.display = 'none';
+        }
+        if (!res.data.length) {
+          list.innerHTML = '<div style="padding:1.5rem;text-align:center;color:var(--text-3);font-size:0.85rem;">Aucune notification</div>';
+        } else {
+          list.innerHTML = res.data.map(n => `
+            <div style="padding:0.75rem 1rem;border-bottom:1px solid var(--border);cursor:pointer;${n.lu ? 'opacity:0.6;' : 'background:rgba(176,141,87,0.08);'}"
+                 onclick="marquerLue(${n.id}, this)">
+              <div style="font-size:0.85rem;font-weight:${n.lu ? '400' : '600'};color:var(--text);">${escHtml(n.titre)}</div>
+              <div style="font-size:0.78rem;color:var(--text-3);margin-top:2px;">${escHtml(n.message || '')}</div>
+            </div>
+          `).join('');
+        }
+      } catch(e) { /* silencieux */ }
+    }
+
+    function marquerLue(id, el) {
+      Api.put('/api/notifications/' + id + '/lu', {}).catch(() => {});
+      el.style.background = '';
+      el.style.opacity = '0.6';
+      el.querySelector('div').style.fontWeight = '400';
+      const badge = document.getElementById('notif-badge');
+      const current = parseInt(badge.textContent) || 0;
+      if (current > 1) badge.textContent = current - 1;
+      else badge.style.display = 'none';
+    }
+
+    document.getElementById('btn-notif').addEventListener('click', function(e) {
+      e.stopPropagation();
+      const dd = document.getElementById('notif-dropdown');
+      dd.style.display = dd.style.display === 'none' ? 'block' : 'none';
+    });
+
+    document.addEventListener('click', () => {
+      const dd = document.getElementById('notif-dropdown');
+      if (dd) dd.style.display = 'none';
+    });
+
+    document.getElementById('btn-marquer-lues').addEventListener('click', async function(e) {
+      e.stopPropagation();
+      await Api.put('/api/notifications/lire-tout', {}).catch(() => {});
+      document.getElementById('notif-badge').style.display = 'none';
+      document.querySelectorAll('#notif-list > div').forEach(el => {
+        el.style.background = '';
+        el.style.opacity = '0.6';
+      });
+    });
+  </script>
+</body>
+</html>

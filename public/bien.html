@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="page-title">Bien immobilier — Teranga Immo</title>
+  <meta name="description" id="meta-description" content="Découvrez nos biens immobiliers au Sénégal" />
+  <meta property="og:title" id="og-title" content="Teranga Immo" />
+  <meta property="og:description" id="og-description" content="" />
+  <meta property="og:image" id="og-image" content="" />
+  <meta property="og:type" content="website" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN v3 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/frontend.css">
+  <script src="/js/settings-loader.js" defer></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gold:  { DEFAULT: '#B08D57', light: '#F0E6D3', hover: '#9A7A45' },
+            ink:   { DEFAULT: '#1C1C1C', 2: '#2D2D2D', 3: '#555555', 4: '#9B9B9B' },
+            cream: { DEFAULT: '#FAFAF8', 2: '#F5F3EE', 3: '#E8E6DE' }
+          },
+          fontFamily: {
+            heading: ['"Cormorant Garamond"', 'serif'],
+            body:    ['Inter', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    #mobile-menu { display: none; }
+    #mobile-menu.open { display: flex; }
+
+    .nav-link { position:relative; display:inline-block; padding:0.3rem 0.85rem; border-radius:999px; color:rgba(255,255,255,0.6); font-size:0.875rem; font-weight:500; transition:color 0.2s, background 0.2s; text-decoration:none; }
+    .nav-link::after { content:''; position:absolute; bottom:3px; left:50%; transform:translateX(-50%); width:0; height:1px; background:#B08D57; border-radius:2px; transition:width 0.25s ease; }
+    .nav-link:hover { color:#B08D57; }
+    .nav-link:hover::after { width:40%; }
+    .nav-link.nav-active { background:rgba(176,141,87,0.12); color:#B08D57; font-weight:600; }
+    .nav-link.nav-active::after { display:none; }
+    .nav-connexion { border:1px solid rgba(255,255,255,0.2); border-radius:999px; padding:0.3rem 1.1rem; color:rgba(255,255,255,0.7); font-size:0.875rem; font-weight:500; transition:border-color 0.25s, color 0.25s; background:transparent; text-decoration:none; display:inline-block; }
+    .nav-connexion:hover { border-color:#B08D57; color:#B08D57; }
+    /* ── Galerie ── */
+    .gallery-main { position:relative; height:400px; overflow:hidden; border-radius:12px; background:#111; margin-bottom:8px; }
+    .gallery-main img { width:100%; height:100%; object-fit:cover; display:block; }
+    .gallery-nav { position:absolute; top:50%; transform:translateY(-50%); background:rgba(0,0,0,0.45); color:#fff; border:none; border-radius:50%; width:40px; height:40px; font-size:22px; line-height:40px; text-align:center; cursor:pointer; transition:background 0.2s; padding:0; z-index:2; }
+    .gallery-nav:hover { background:rgba(0,0,0,0.7); }
+    .gallery-nav-prev { left:12px; }
+    .gallery-nav-next { right:12px; }
+    .gallery-counter { position:absolute; bottom:10px; right:10px; background:rgba(0,0,0,0.5); color:#fff; font-size:0.78rem; padding:2px 10px; border-radius:20px; z-index:2; }
+    .gallery-thumbs { display:flex; gap:8px; margin-top:4px; margin-bottom:24px; overflow-x:auto; padding-bottom:4px; }
+    .gallery-thumbs::-webkit-scrollbar { height:4px; }
+    .gallery-thumbs::-webkit-scrollbar-track { background:transparent; }
+    .gallery-thumbs::-webkit-scrollbar-thumb { background:#B08D5755; border-radius:4px; }
+    .gallery-thumb { width:70px; height:60px; object-fit:cover; border-radius:6px; cursor:pointer; border:2px solid transparent; flex-shrink:0; transition:border-color 0.2s; }
+    .gallery-thumb.active { border-color:#B08D57; }
+    /* ── Favoris ── */
+    .btn-favori { display:inline-flex; align-items:center; gap:6px; border:1.5px solid #B08D57; border-radius:999px; padding:0.35rem 1rem; font-size:0.85rem; font-weight:600; cursor:pointer; background:transparent; color:#B08D57; transition:background 0.2s, color 0.2s; }
+    .btn-favori.is-favori { background:#B08D57; color:#fff; }
+    .btn-favori:hover { background:#B08D5722; }
+    .btn-favori.is-favori:hover { background:#9A7A45; }
+    /* ── Partage ── */
+    .share-bar { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:10px; margin-bottom:8px; }
+    .share-bar span { font-size:0.82rem; color:#9B9B9B; font-weight:500; }
+    .btn-share { display:inline-flex; align-items:center; gap:5px; border:1.5px solid #E8E6DE; border-radius:999px; padding:0.3rem 0.85rem; font-size:0.8rem; font-weight:500; cursor:pointer; background:#fff; color:#555; transition:border-color 0.2s, color 0.2s; text-decoration:none; }
+    .btn-share:hover { border-color:#B08D57; color:#B08D57; }
+    /* ── Carte ── */
+    .map-section { margin-top:2.5rem; margin-bottom:2.5rem; }
+    .map-section h2 { font-family:'Cormorant Garamond',serif; font-size:1.25rem; font-weight:600; color:#1C1C1C; margin-bottom:0.75rem; }
+  </style>
+
+  <!-- Dépendances JS -->
+  <script src="/js/utils.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+</head>
+<body class="bg-cream font-body text-ink">
+
+  <!-- ===================== NAVBAR ===================== -->
+  <nav class="fixed top-0 left-0 right-0 z-50 h-[70px] flex items-center" style="background:#1C1C1C;border-bottom:1px solid rgba(255,255,255,0.08);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex items-center justify-between">
+
+      <!-- Logo -->
+      <a href="/index.html" class="flex items-center gap-2 text-white font-heading font-bold text-xl">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#B08D57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/>
+          <path d="M9 21V12h6v9"/>
+        </svg>
+        Teranga <span class="text-gold font-bold">Immo</span>
+      </a>
+
+      <!-- Liens desktop -->
+      <ul class="hidden md:flex items-center gap-6 text-sm font-medium text-white/60 list-none m-0 p-0">
+        <li><a href="/index.html" class="nav-link">Accueil</a></li>
+        <li><a href="/listing.html" class="nav-link nav-active">Nos biens</a></li>
+        <li><a href="/apropos.html" class="nav-link">À propos</a></li>
+        <li><a href="/contact.html" class="nav-link">Contact</a></li>
+      </ul>
+
+      <!-- Auth desktop -->
+      <div class="hidden md:flex items-center gap-3" id="nav-auth-desktop">
+        <a href="/login.html" class="nav-connexion">Connexion</a>
+        <a href="/register.html" class="text-sm font-semibold bg-gold text-white px-5 py-2 rounded-full hover:bg-gold-hover transition-colors">S'inscrire</a>
+      </div>
+      <div class="hidden items-center gap-3" id="nav-user-desktop">
+        <span class="text-sm font-medium text-white/80" id="nav-username-d"></span>
+        <a href="/client/dashboard.html" id="nav-espace-d" class="text-sm font-medium text-gold hover:text-gold transition-colors">Mon espace</a>
+        <button onclick="logoutUser()" class="text-sm font-medium text-white/40 hover:text-white transition-colors bg-transparent border-none cursor-pointer">Déconnexion</button>
+      </div>
+
+      <!-- Hamburger mobile -->
+      <button id="hamburger-btn" class="md:hidden flex flex-col gap-1.5 p-2" aria-label="Menu">
+        <span class="block w-6 h-0.5 bg-white rounded"></span>
+        <span class="block w-6 h-0.5 bg-white rounded"></span>
+        <span class="block w-6 h-0.5 bg-white rounded"></span>
+      </button>
+    </div>
+
+    <!-- Menu mobile -->
+    <div id="mobile-menu" class="absolute top-[70px] left-0 right-0 flex-col px-6 py-4 gap-3 z-50" style="background:#1C1C1C;border-top:1px solid rgba(255,255,255,0.08);">
+      <a href="/index.html" class="block py-2 text-sm font-medium text-white/60 hover:text-gold transition-colors">Accueil</a>
+      <a href="/listing.html" class="block py-2 text-sm font-medium text-white/60 hover:text-gold transition-colors">Nos biens</a>
+      <a href="/apropos.html" class="block py-2 text-sm font-medium text-white/60 hover:text-gold transition-colors">À propos</a>
+      <a href="/contact.html" class="block py-2 text-sm font-medium text-white/60 hover:text-gold transition-colors">Contact</a>
+      <hr class="my-1" style="border-color:rgba(255,255,255,0.08);">
+      <div id="nav-auth-mobile">
+        <a href="/login.html" class="block py-2 text-sm font-medium text-white/70 hover:text-gold transition-colors">Connexion</a>
+        <a href="/register.html" class="inline-block mt-1 text-sm font-semibold bg-gold text-white px-5 py-2 rounded-full hover:bg-gold-hover transition-colors">S'inscrire</a>
+      </div>
+      <div id="nav-user-mobile" class="hidden flex-col gap-1">
+        <span class="block py-1 text-sm text-white/80" id="nav-username-m"></span>
+        <a href="/client/dashboard.html" id="nav-espace-m" class="block py-2 text-sm font-medium text-gold hover:text-gold transition-colors">Mon espace</a>
+        <button onclick="logoutUser()" class="block text-left py-2 text-sm font-medium text-white/40 hover:text-white transition-colors bg-transparent border-none cursor-pointer">Déconnexion</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Spacer navbar -->
+  <div class="h-[70px]"></div>
+
+  <!-- Breadcrumb -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-0">
+    <p class="text-sm text-ink-4" id="breadcrumb">
+      <a href="/index.html" class="hover:text-gold transition-colors">Accueil</a>
+      <span class="mx-2">›</span>
+      <a href="/listing.html" class="hover:text-gold transition-colors">Nos biens</a>
+      <span class="mx-2">›</span>
+      <span class="text-ink-3" id="breadcrumb-titre">Chargement…</span>
+    </p>
+  </div>
+
+  <!-- ===================== CONTENU PRINCIPAL ===================== -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12" id="bien-detail">
+
+    <!-- Loader -->
+    <div id="loader" class="flex justify-center items-center py-24">
+      <div class="w-10 h-10 border-4 border-gold border-t-transparent rounded-full animate-spin"></div>
+    </div>
+
+    <!-- Contenu injecté -->
+    <div id="bien-content" class="hidden"></div>
+
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer style="background:#1C1C1C;" class="mt-20 pt-16 pb-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+
+        <div>
+          <a href="/index.html" class="flex items-center gap-2 text-white font-heading font-bold text-xl mb-4">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#B08D57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/>
+              <path d="M9 21V12h6v9"/>
+            </svg>
+            Teranga <span class="text-gold">Immo</span>
+          </a>
+          <p class="text-white/50 text-sm leading-relaxed">L'immobilier premium au Sénégal. Trouvez le bien idéal parmi notre sélection exclusive.</p>
+        </div>
+
+        <div>
+          <h4 class="text-white font-semibold text-sm uppercase tracking-wider mb-4">Navigation</h4>
+          <ul class="space-y-2 list-none p-0 m-0">
+            <li><a href="/index.html" class="text-white/50 hover:text-gold text-sm transition-colors">Accueil</a></li>
+            <li><a href="/listing.html" class="text-white/50 hover:text-gold text-sm transition-colors">Nos biens</a></li>
+            <li><a href="/apropos.html" class="text-white/50 hover:text-gold text-sm transition-colors">À propos</a></li>
+            <li><a href="/contact.html" class="text-white/50 hover:text-gold text-sm transition-colors">Contact</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-white font-semibold text-sm uppercase tracking-wider mb-4">Types de biens</h4>
+          <ul class="space-y-2 list-none p-0 m-0">
+            <li><a href="/listing.html?type=villa" class="text-white/50 hover:text-gold text-sm transition-colors">Villas</a></li>
+            <li><a href="/listing.html?type=appartement" class="text-white/50 hover:text-gold text-sm transition-colors">Appartements</a></li>
+            <li><a href="/listing.html?type=maison" class="text-white/50 hover:text-gold text-sm transition-colors">Maisons</a></li>
+            <li><a href="/listing.html?type=terrain" class="text-white/50 hover:text-gold text-sm transition-colors">Terrains</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-white font-semibold text-sm uppercase tracking-wider mb-4">Contact</h4>
+          <ul class="space-y-3 list-none p-0 m-0">
+            <li class="flex items-start gap-2 text-white/50 text-sm">
+              <svg class="mt-0.5 flex-shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B08D57" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Dakar, Sénégal
+            </li>
+            <li class="flex items-center gap-2 text-white/50 text-sm">
+              <svg class="flex-shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B08D57" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.56 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9a16 16 0 0 0 6.29 6.29l.83-.83a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              +221 77 000 00 00
+            </li>
+            <li class="flex items-center gap-2 text-white/50 text-sm">
+              <svg class="flex-shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B08D57" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              contact@terangaimmo.sn
+            </li>
+          </ul>
+        </div>
+
+      </div>
+      <div class="border-t border-white/10 pt-6 text-center text-white/30 text-xs">
+        &copy; 2026 Teranga Immo. Tous droits réservés. —
+          <a href="/mentions-legales.html" class="text-white/30 hover:text-white/60 transition-colors">Mentions légales</a> ·
+          <a href="/cgu.html" class="text-white/30 hover:text-white/60 transition-colors">CGU</a> ·
+          <a href="/confidentialite.html" class="text-white/30 hover:text-white/60 transition-colors">Confidentialité</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================== JAVASCRIPT ===================== -->
+  <script>
+    // ── Auth navbar ──
+    (function initAuth() {
+      const raw = sessionStorage.getItem('teranga_user');
+      if (!raw) return;
+      try {
+        const user = JSON.parse(raw);
+        const name = user.prenom || user.nom || 'Mon compte';
+        document.getElementById('nav-auth-desktop').classList.add('hidden');
+        const ud = document.getElementById('nav-user-desktop');
+        ud.classList.remove('hidden');
+        ud.classList.add('flex');
+        document.getElementById('nav-username-d').textContent = name;
+        if (user.role === 'admin') {
+          document.getElementById('nav-espace-d').href = '/admin/dashboard.html';
+          document.getElementById('nav-espace-d').textContent = 'Back office';
+        }
+        document.getElementById('nav-auth-mobile').classList.add('hidden');
+        const um = document.getElementById('nav-user-mobile');
+        um.classList.remove('hidden');
+        um.classList.add('flex');
+        document.getElementById('nav-username-m').textContent = name;
+        if (user.role === 'admin') {
+          document.getElementById('nav-espace-m').href = '/admin/dashboard.html';
+          document.getElementById('nav-espace-m').textContent = 'Back office';
+        }
+      } catch(_) {}
+    })();
+
+    function logoutUser() {
+      sessionStorage.removeItem('teranga_user');
+      fetch('/api/auth/logout', { method: 'POST', credentials: 'include' })
+        .finally(() => window.location.href = '/index.html');
+    }
+
+    document.getElementById('hamburger-btn').addEventListener('click', function() {
+      document.getElementById('mobile-menu').classList.toggle('open');
+    });
+
+    // ── Badge statut ──
+    function getStatutBadge(statut) {
+      const s = (statut || '').toLowerCase();
+      if (s === 'à vendre') return { cls: 'bg-emerald-100 text-emerald-700', label: 'À vendre' };
+      if (s === 'à louer')  return { cls: 'bg-amber-50 text-amber-800',   label: 'À louer'  };
+      if (s === 'vendu')    return { cls: 'bg-gray-100 text-gray-600',    label: 'Vendu'    };
+      if (s === 'loué')     return { cls: 'bg-gray-100 text-gray-600',    label: 'Loué'     };
+      return { cls: 'bg-cream-2 text-ink-3', label: statut };
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function typeLabel(type) {
+      const map = { villa:'Villa', maison:'Maison', appartement:'Appartement', terrain:'Terrain', bureau:'Bureau' };
+      return map[type] || (type ? type.charAt(0).toUpperCase() + type.slice(1) : '—');
+    }
+
+    // ── Variables galerie ──
+    let _allPhotos = [];
+    let _photoIndex = 0;
+
+    // ── Rendu de la page bien ──
+    function renderBien(bien) {
+      const content = document.getElementById('bien-content');
+
+      // ── Construire allPhotos ──
+      _allPhotos = [];
+      if (bien.image && bien.image.trim()) {
+        const src = bien.image.startsWith('http') || bien.image.startsWith('/') ? bien.image : '/uploads/' + bien.image;
+        _allPhotos.push(src);
+      }
+      if (Array.isArray(bien.photos)) {
+        bien.photos.forEach(function(p) {
+          if (p && p.url && p.url.trim()) _allPhotos.push(p.url);
+        });
+      }
+      _photoIndex = 0;
+
+      // ── HTML Galerie ──
+      let galleryHtml;
+      if (_allPhotos.length === 0) {
+        galleryHtml = `
+          <div class="w-full rounded-2xl overflow-hidden mb-2 flex items-center justify-center" style="height:400px;background:linear-gradient(135deg,#B08D5722,#1C1C1C22);">
+            <svg width="64" height="64" fill="none" stroke="#B08D57" stroke-width="1.5" viewBox="0 0 24 24">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+          </div>`;
+      } else {
+        const navBtns = _allPhotos.length > 1
+          ? `<button id="gallery-prev" class="gallery-nav gallery-nav-prev" onclick="prevPhoto()">&#8249;</button>
+             <button id="gallery-next" class="gallery-nav gallery-nav-next" onclick="nextPhoto()">&#8250;</button>
+             <span id="gallery-counter" class="gallery-counter">1/${_allPhotos.length}</span>`
+          : '';
+        galleryHtml = `
+          <div class="gallery-main" id="gallery-main">
+            <img id="gallery-main-img" src="${esc(_allPhotos[0])}" alt="${esc(bien.titre) || 'Photo du bien'}" />
+            ${navBtns}
+          </div>
+          <div class="gallery-thumbs" id="gallery-thumbs-public"></div>`;
+      }
+
+      const badge = getStatutBadge(bien.statut);
+      const prixFormate = bien.prix ? Number(bien.prix).toLocaleString('fr-FR') + (bien.statut === 'à louer' ? ' FCFA/mois' : ' FCFA') : '—';
+      const dateAjout = bien.date_ajout ? new Date(bien.date_ajout).toLocaleDateString('fr-FR', { day:'numeric', month:'long', year:'numeric' }) : '—';
+      const superficie = bien.superficie ? bien.superficie + ' m²' : '—';
+      const loc = (bien.localisation || 'Dakar') + ', Sénégal';
+
+      content.innerHTML = `
+        <!-- Fil d'ariane -->
+        <nav class="text-sm text-ink-4 mb-6 flex items-center gap-2 flex-wrap">
+          <a href="/index.html" class="hover:text-gold transition-colors">Accueil</a>
+          <span>›</span>
+          <a href="/listing.html" class="hover:text-gold transition-colors">Nos biens</a>
+          <span>›</span>
+          <span class="text-ink-3">${esc(bien.titre) || 'Bien'}</span>
+        </nav>
+
+        ${galleryHtml}
+
+        <!-- Header : titre + prix + favoris -->
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-4">
+          <div>
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold mb-3 ${badge.cls}">${badge.label}</span>
+            <h1 class="font-heading text-2xl sm:text-3xl font-bold text-ink leading-tight">${esc(bien.titre) || 'Bien immobilier'}</h1>
+            <div class="mt-3">
+              <button id="btn-favori" class="btn-favori" onclick="toggleFavori()">
+                <span id="favori-icon">&#9825;</span>
+                <span id="favori-label">Ajouter aux favoris</span>
+              </button>
+            </div>
+          </div>
+          <div class="shrink-0 text-right">
+            <p class="font-heading text-2xl sm:text-3xl font-bold text-gold">${prixFormate}</p>
+          </div>
+        </div>
+
+        <!-- Boutons de partage -->
+        <div class="share-bar">
+          <span>Partager :</span>
+          <a href="https://wa.me/?text=${encodeURIComponent(esc(bien.titre) + ' - ' + window.location.href)}" target="_blank" rel="noopener" class="btn-share">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M11.999 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.948-1.423A9.953 9.953 0 0 0 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2z"/></svg>
+            WhatsApp
+          </a>
+          <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}" target="_blank" rel="noopener" class="btn-share" onclick="window.open(this.href,'_blank','width=600,height=400');return false;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#1877F2"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.791-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.97h-1.513c-1.491 0-1.956.93-1.956 1.886v2.267h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/></svg>
+            Facebook
+          </a>
+          <button class="btn-share" onclick="copyPageLink()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copier le lien
+          </button>
+        </div>
+
+        <!-- Meta -->
+        <div class="flex flex-wrap gap-4 mb-8 pb-8 border-b border-cream-3 mt-4">
+          <div class="flex items-center gap-2 text-ink-3 text-sm">
+            <svg class="w-4 h-4 text-gold shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>
+            <span>${typeLabel(bien.type)}</span>
+          </div>
+          <div class="flex items-center gap-2 text-ink-3 text-sm">
+            <svg class="w-4 h-4 text-gold shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>${esc(bien.localisation) || '—'}</span>
+          </div>
+          <div class="flex items-center gap-2 text-ink-3 text-sm">
+            <svg class="w-4 h-4 text-gold shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+            <span>${superficie}</span>
+          </div>
+          <div class="text-ink-4 text-xs flex items-center">
+            Ajouté le ${dateAjout}
+          </div>
+        </div>
+
+        <!-- Description -->
+        ${bien.description ? `
+          <div class="mb-10">
+            <h2 class="font-heading text-xl font-semibold text-ink mb-3">Description</h2>
+            <p class="text-ink-3 leading-relaxed text-base">${esc(bien.description)}</p>
+          </div>` : ''}
+
+        <!-- Vidéo / Visite virtuelle -->
+        <div id="video-section" class="mt-8 mb-8" style="display:none;">
+          <h2 class="font-heading text-xl font-bold text-ink mb-4">Visite virtuelle</h2>
+          <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;background:#111;">
+            <iframe id="video-iframe" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border-radius:12px;"></iframe>
+          </div>
+        </div>
+
+        <!-- Carte OpenStreetMap / Google Maps -->
+        <section class="map-section">
+          <h2>Localisation</h2>
+          <div style="border-radius:12px;overflow:hidden;height:300px;">
+            <iframe id="map-iframe" width="100%" height="300" frameborder="0" scrolling="no"
+                    marginheight="0" marginwidth="0" style="border:none;border-radius:12px;" loading="lazy">
+            </iframe>
+          </div>
+          <p class="text-sm mt-2" style="color:#9B9B9B;">&#128205; <span id="map-address"></span></p>
+        </section>
+
+        <!-- Boutons CTA -->
+        <div class="flex flex-wrap gap-3 mt-8">
+          <button onclick="handleReserverClick('visite')"
+                  class="inline-flex items-center gap-2 border border-gold text-gold hover:bg-gold hover:text-white font-semibold px-6 py-3.5 rounded-xl transition-colors text-sm">
+            Planifier une visite
+          </button>
+          ${bien.statut === 'à vendre' ? `
+          <button onclick="handleReserverClick('achat')"
+                  class="inline-flex items-center gap-2 bg-gold hover:bg-gold-hover text-white font-semibold px-6 py-3.5 rounded-xl transition-colors text-sm">
+            Faire une offre d'achat
+          </button>` : ''}
+          ${bien.statut === 'à louer' ? `
+          <button onclick="handleReserverClick('location')"
+                  class="inline-flex items-center gap-2 bg-gold hover:bg-gold-hover text-white font-semibold px-6 py-3.5 rounded-xl transition-colors text-sm">
+            Demander une location
+          </button>` : ''}
+        </div>
+
+        <!-- Formulaire : Visite -->
+        <div id="form-visite" class="hidden mt-8 bg-white rounded-2xl border border-cream-3 p-6 sm:p-8">
+          <div class="flex items-center justify-between mb-6">
+            <h3 class="font-heading text-xl font-bold text-ink">Planifier une visite</h3>
+            <button onclick="closeReservationForm()" class="text-ink-4 hover:text-ink text-2xl leading-none">&times;</button>
+          </div>
+          <form id="form-visite-submit" novalidate>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-widest text-gold mb-1.5">Nom complet <span class="text-red-400">*</span></label>
+                <input type="text" id="v-nom" required placeholder="Jean Dupont"
+                       class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink bg-cream focus:outline-none focus:border-gold" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-widest text-gold mb-1.5">Téléphone <span class="text-red-400">*</span></label>
+                <input type="tel" id="v-tel" required placeholder="+221 77 000 00 00"
+                       class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink bg-cream focus:outline-none focus:border-gold" />
+              </div>
+            </div>
+            <div class="mb-4">
+              <label class="block text-xs font-semibold uppercase tracking-widest text-gold mb-1.5">Email <span class="text-red-400">*</span></label>
+              <input type="email" id="v-email" required placeholder="votre@email.com"
+                     class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink bg-cream focus:outline-none focus:border-gold" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-widest text-gold mb-1.5">Date souhaitée <span class="text-red-400">*</span></label>
+                <input type="date" id="v-date" required
+                       class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink bg-cream focus:outline-none focus:border-gold" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-widest text-gold mb-1.5">Heure souhaitée <span class="text-red-400">*</span></label>
+                <input type="time" id="v-heure" required
+                       class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink bg-cream focus:outline-none focus:border-gold" />
+              </div>
+            </div>
+            <div class="mb-6">
+              <label class="block text-xs font-semibold uppercase tracking-widest text-gold mb-1.5">Message (optionnel)</label>
+              <textarea id="v-message" rows="3" placeholder="Précisez votre demande…"
+                        class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink bg-cream focus:outline-none focus:border-gold resize-none"></textarea>
+            </div>
+            <div class="flex gap-3 flex-wrap">
+              <button type="button" onclick="submitForm('visite')"
+                      class="bg-gold hover:bg-gold-hover text-white font-semibold px-6 py-3 rounded-xl transition-colors text-sm">
+                Confirmer la demande de visite
+              </button>
+              <button type="button" onclick="closeReservationForm()"
+                      class="px-6 py-3 border border-cream-3 text-ink-3 font-semibold rounded-xl hover:border-gold hover:text-gold transition-colors text-sm">
+                Annuler
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Formulaire : Achat -->
+        <div id="form-achat" class="hidden mt-8 bg-white rounded-2xl border border-cream-3 p-6 sm:p-8">
+          <div class="flex items-center justify-between mb-6">
+            <h3 class="font-heading text-xl font-bold text-ink">Demande d'achat</h3>
+            <button onclick="closeReservationForm()" class="text-ink-4 hover:text-ink text-2xl leading-none">&times;</button>
+          </div>
+          <form id="form-achat-submit" novalidate>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-widest text-gold mb-1.5">Nom complet <span class="text-red-400">*</span></label>
+                <input type="text" id="a-nom" required placeholder="Jean Dupont"
+                       class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink bg-cream focus:outline-none focus:border-gold" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-widest text-gold mb-1.5">Téléphone <span class="text-red-400">*</span></label>
+                <input type="tel" id="a-tel" required placeholder="+221 77 000 00 00"
+                       class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink bg-cream focus:outline-none focus:border-gold" />
+              </div>
+            </div>
+            <div class="mb-4">
+              <label class="block text-xs font-semibold uppercase tracking-widest text-gold mb-1.5">Email <span class="text-red-400">*</span></label>
+              <input type="email" id="a-email" required placeholder="votre@email.com"
+                     class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink bg-cream focus:outline-none focus:border-gold" />
+            </div>
+            <div class="mb-4">
+              <label class="block text-xs font-semibold uppercase tracking-widest text-gold mb-1.5">Mode de financement <span class="text-red-400">*</span></label>
+              <select id="a-financement" required
+                      class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink bg-cream focus:outline-none focus:border-gold">
+                <option value="">Sélectionner…</option>
+                <option value="comptant">Comptant</option>
+                <option value="credit">Crédit bancaire</option>
+                <option value="a-discuter">À discuter</option>
+              </select>
+            </div>
+            <div class="mb-6">
+              <label class="block text-xs font-semibold uppercase tracking-widest text-gold mb-1.5">Message / questions (optionnel)</label>
+              <textarea id="a-message" rows="3" placeholder="Précisez votre demande…"
+                        class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink bg-cream focus:outline-none focus:border-gold resize-none"></textarea>
+            </div>
+            <div class="flex gap-3 flex-wrap">
+              <button type="button" onclick="submitForm('achat')"
+                      class="bg-gold hover:bg-gold-hover text-white font-semibold px-6 py-3 rounded-xl transition-colors text-sm">
+                Envoyer la demande d'achat
+              </button>
+              <button type="button" onclick="closeReservationForm()"
+                      class="px-6 py-3 border border-cream-3 text-ink-3 font-semibold rounded-xl hover:border-gold hover:text-gold transition-colors text-sm">
+                Annuler
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Formulaire : Location -->
+        <div id="form-location" class="hidden mt-8 bg-white rounded-2xl border border-cream-3 p-6 sm:p-8">
+          <div class="flex items-center justify-between mb-6">
+            <h3 class="font-heading text-xl font-bold text-ink">Demande de location</h3>
+            <button onclick="closeReservationForm()" class="text-ink-4 hover:text-ink text-2xl leading-none">&times;</button>
+          </div>
+          <form id="form-location-submit" novalidate>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-widest text-gold mb-1.5">Nom complet <span class="text-red-400">*</span></label>
+                <input type="text" id="l-nom" required placeholder="Jean Dupont"
+                       class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink bg-cream focus:outline-none focus:border-gold" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-widest text-gold mb-1.5">Téléphone <span class="text-red-400">*</span></label>
+                <input type="tel" id="l-tel" required placeholder="+221 77 000 00 00"
+                       class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink bg-cream focus:outline-none focus:border-gold" />
+              </div>
+            </div>
+            <div class="mb-4">
+              <label class="block text-xs font-semibold uppercase tracking-widest text-gold mb-1.5">Email <span class="text-red-400">*</span></label>
+              <input type="email" id="l-email" required placeholder="votre@email.com"
+                     class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink bg-cream focus:outline-none focus:border-gold" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-widest text-gold mb-1.5">Date d'entrée souhaitée <span class="text-red-400">*</span></label>
+                <input type="date" id="l-date" required
+                       class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink bg-cream focus:outline-none focus:border-gold" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-widest text-gold mb-1.5">Date de sortie souhaitée <span class="text-ink-4 font-normal normal-case">(optionnel)</span></label>
+                <input type="date" id="l-date-fin"
+                       class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink bg-cream focus:outline-none focus:border-gold" />
+              </div>
+            </div>
+            <div class="mb-4">
+              <label class="block text-xs font-semibold uppercase tracking-widest text-gold mb-1.5">Durée souhaitée <span class="text-red-400">*</span></label>
+              <select id="l-duree" required
+                      class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink bg-cream focus:outline-none focus:border-gold">
+                <option value="">Sélectionner…</option>
+                <option value="6 mois">6 mois</option>
+                <option value="1 an">1 an</option>
+                <option value="2 ans">2 ans</option>
+                <option value="a-discuter">À discuter</option>
+              </select>
+            </div>
+            <div class="mb-6">
+              <label class="block text-xs font-semibold uppercase tracking-widest text-gold mb-1.5">Message (optionnel)</label>
+              <textarea id="l-message" rows="3" placeholder="Précisez votre demande…"
+                        class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink bg-cream focus:outline-none focus:border-gold resize-none"></textarea>
+            </div>
+            <div class="flex gap-3 flex-wrap">
+              <button type="button" onclick="submitForm('location')"
+                      class="bg-gold hover:bg-gold-hover text-white font-semibold px-6 py-3 rounded-xl transition-colors text-sm">
+                Envoyer la demande de location
+              </button>
+              <button type="button" onclick="closeReservationForm()"
+                      class="px-6 py-3 border border-cream-3 text-ink-3 font-semibold rounded-xl hover:border-gold hover:text-gold transition-colors text-sm">
+                Annuler
+              </button>
+            </div>
+          </form>
+        </div>
+      `;
+
+      window._currentBienId = bien.id;
+      window._currentBien = bien;
+      document.getElementById('loader').style.display = 'none';
+      content.classList.remove('hidden');
+      // Retour depuis login : ouvrir automatiquement la fiche choisie
+      const pendingAction = sessionStorage.getItem('pending_resa_action');
+      if (pendingAction && ['visite', 'achat', 'location'].includes(pendingAction)) {
+        sessionStorage.removeItem('pending_resa_action');
+        setTimeout(() => handleReserverClick(pendingAction), 400);
+      }
+
+      // ── SEO Meta Tags ──
+      document.getElementById('page-title').textContent = (bien.titre || 'Bien immobilier') + ' — Teranga Immo';
+      document.getElementById('meta-description').setAttribute('content', (bien.description || '').substring(0, 155));
+      document.getElementById('og-title').setAttribute('content', (bien.titre || 'Bien immobilier') + ' — Teranga Immo');
+      document.getElementById('og-description').setAttribute('content', (bien.description || '').substring(0, 155));
+      if (bien.image) document.getElementById('og-image').setAttribute('content', bien.image);
+
+      // ── Galerie : thumbs ──
+      if (_allPhotos.length > 1) {
+        const thumbsContainer = document.getElementById('gallery-thumbs-public');
+        if (thumbsContainer) {
+          thumbsContainer.innerHTML = _allPhotos.map(function(src, i) {
+            return '<img src="' + esc(src) + '" alt="Photo ' + (i + 1) + '" class="gallery-thumb' + (i === 0 ? ' active' : '') + '" onclick="showPhoto(' + i + ')" />';
+          }).join('');
+        }
+      }
+
+      // ── Carte ──
+      const addr = encodeURIComponent(loc);
+      const mapIframe = document.getElementById('map-iframe');
+      if (mapIframe) {
+        mapIframe.src = 'https://maps.google.com/maps?q=' + addr + '&output=embed&z=14';
+      }
+      const mapAddress = document.getElementById('map-address');
+      if (mapAddress) mapAddress.textContent = loc;
+
+      // ── Favoris ──
+      checkFavori(bien.id);
+
+      // ── Vidéo / Visite virtuelle ──
+      if (bien.video_url) {
+        const section = document.getElementById('video-section');
+        const iframe  = document.getElementById('video-iframe');
+        let embedUrl = bien.video_url;
+        const ytMatch = bien.video_url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\s]+)/);
+        if (ytMatch) embedUrl = 'https://www.youtube.com/embed/' + ytMatch[1];
+        const vimeoMatch = bien.video_url.match(/vimeo\.com\/(\d+)/);
+        if (vimeoMatch) embedUrl = 'https://player.vimeo.com/video/' + vimeoMatch[1];
+        iframe.src = embedUrl;
+        section.style.display = 'block';
+      }
+    }
+
+    // ── Galerie : navigation ──
+    function showPhoto(index) {
+      if (!_allPhotos.length) return;
+      _photoIndex = (index + _allPhotos.length) % _allPhotos.length;
+      const img = document.getElementById('gallery-main-img');
+      if (img) img.src = _allPhotos[_photoIndex];
+      const counter = document.getElementById('gallery-counter');
+      if (counter) counter.textContent = (_photoIndex + 1) + '/' + _allPhotos.length;
+      // Thumbs active
+      const thumbs = document.querySelectorAll('.gallery-thumb');
+      thumbs.forEach(function(t, i) {
+        t.classList.toggle('active', i === _photoIndex);
+      });
+    }
+    function prevPhoto() { showPhoto(_photoIndex - 1); }
+    function nextPhoto() { showPhoto(_photoIndex + 1); }
+
+    // ── Partage : copier le lien ──
+    function copyPageLink() {
+      navigator.clipboard.writeText(window.location.href).then(function() {
+        window.Utils.showToast('Lien copié !', 'success');
+      }).catch(function() {
+        window.Utils.showToast('Impossible de copier le lien.', 'error');
+      });
+    }
+
+    // ── Favoris ──
+    var _isFavori = false;
+
+    async function checkFavori(bienId) {
+      const user = window.Auth.getUser();
+      if (!user) return;
+      try {
+        const res = await window.Api.get('/api/favoris/check/' + bienId);
+        _isFavori = !!(res && res.isFavori);
+        updateFavoriBtn();
+      } catch (_) {}
+    }
+
+    function updateFavoriBtn() {
+      const btn   = document.getElementById('btn-favori');
+      const icon  = document.getElementById('favori-icon');
+      const label = document.getElementById('favori-label');
+      if (!btn) return;
+      if (_isFavori) {
+        btn.classList.add('is-favori');
+        if (icon)  icon.innerHTML  = '&#9829;';
+        if (label) label.textContent = 'Retiré des favoris';
+      } else {
+        btn.classList.remove('is-favori');
+        if (icon)  icon.innerHTML  = '&#9825;';
+        if (label) label.textContent = 'Ajouter aux favoris';
+      }
+    }
+
+    async function toggleFavori() {
+      const user = window.Auth.getUser();
+      if (!user) {
+        window.location.href = '/login.html?redirect=' + encodeURIComponent('/bien.html?id=' + getBienId());
+        return;
+      }
+      const bienId = window._currentBienId;
+      try {
+        if (_isFavori) {
+          await window.Api.delete('/api/favoris/' + bienId);
+          _isFavori = false;
+          window.Utils.showToast('Retiré des favoris', 'success');
+        } else {
+          await window.Api.post('/api/favoris/' + bienId, {});
+          _isFavori = true;
+          window.Utils.showToast('Ajouté aux favoris !', 'success');
+        }
+        updateFavoriBtn();
+      } catch (err) {
+        window.Utils.showToast(err.message || 'Erreur lors de la mise à jour des favoris.', 'error');
+      }
+    }
+
+    // ── Afficher le formulaire selon le type choisi ──
+    function handleReserverClick(type) {
+      const user = window.Auth.getUser();
+      if (!user) {
+        sessionStorage.setItem('pending_resa_action', type);
+        const currentUrl = '/bien.html?id=' + getBienId();
+        window.location.href = '/login.html?redirect=' + encodeURIComponent(currentUrl);
+        return;
+      }
+      closeReservationForm();
+      const form = document.getElementById('form-' + type);
+      if (!form) return;
+      form.classList.remove('hidden');
+      // Pré-remplir nom et email
+      const prefixes = { visite: 'v', achat: 'a', location: 'l' };
+      const p = prefixes[type];
+      const nomEl   = document.getElementById(p + '-nom');
+      const emailEl = document.getElementById(p + '-email');
+      if (nomEl)   nomEl.value   = ([user.prenom, user.nom].filter(Boolean).join(' ')) || '';
+      if (emailEl) emailEl.value = user.email || '';
+      setTimeout(() => form.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+    }
+
+    function closeReservationForm() {
+      ['visite', 'achat', 'location'].forEach(function(t) {
+        const el = document.getElementById('form-' + t);
+        if (el) el.classList.add('hidden');
+      });
+    }
+
+    // ── Soumettre la réservation ──
+    async function submitForm(type) {
+      const prefixes = { visite: 'v', achat: 'a', location: 'l' };
+      const p   = prefixes[type];
+      const nom = (document.getElementById(p + '-nom')?.value || '').trim();
+      const tel = (document.getElementById(p + '-tel')?.value || '').trim();
+      const email = (document.getElementById(p + '-email')?.value || '').trim();
+
+      if (!nom || !tel || !email) {
+        window.Utils.showToast('Veuillez remplir tous les champs obligatoires.', 'error');
+        return;
+      }
+
+      const body = { bien_id: window._currentBienId, type, nom, tel, email };
+
+      if (type === 'visite') {
+        const date  = document.getElementById('v-date')?.value;
+        const heure = document.getElementById('v-heure')?.value;
+        if (!date || !heure) { window.Utils.showToast('Veuillez indiquer la date et l\'heure souhaitées.', 'error'); return; }
+        body.date_debut = date;
+        body.heure      = heure;
+        body.message    = document.getElementById('v-message')?.value || '';
+      } else if (type === 'achat') {
+        const financement = document.getElementById('a-financement')?.value;
+        if (!financement) { window.Utils.showToast('Veuillez sélectionner un mode de financement.', 'error'); return; }
+        body.date_debut   = new Date().toISOString().split('T')[0];
+        body.financement  = financement;
+        body.message      = document.getElementById('a-message')?.value || '';
+      } else if (type === 'location') {
+        const date    = document.getElementById('l-date')?.value;
+        const dateFin = document.getElementById('l-date-fin')?.value;
+        const duree   = document.getElementById('l-duree')?.value;
+        if (!date || !duree) { window.Utils.showToast('Veuillez indiquer la date d\'entrée et la durée.', 'error'); return; }
+        if (dateFin && dateFin <= date) { window.Utils.showToast('La date de sortie doit être après la date d\'entrée.', 'error'); return; }
+        body.date_debut = date;
+        if (dateFin) body.date_fin = dateFin;
+        body.duree      = duree;
+        body.message    = document.getElementById('l-message')?.value || '';
+      }
+
+      try {
+        await window.Api.post('/api/reservations', body);
+        window.Utils.showToast('Demande envoyée ! Suivez son statut dans votre espace client.', 'success');
+        closeReservationForm();
+        setTimeout(() => { window.location.href = '/client/reservations.html'; }, 2000);
+      } catch (err) {
+        window.Utils.showToast(err.message || 'Une erreur est survenue.', 'error');
+      }
+    }
+
+    // ── Récupérer l'id ──
+    function getBienId() {
+      return new URLSearchParams(window.location.search).get('id');
+    }
+
+    // ── Chargement du bien ──
+    async function loadBien() {
+      const id = getBienId();
+      if (!id) {
+        document.getElementById('loader').innerHTML = `
+          <div class="text-center py-20">
+            <svg class="w-16 h-16 text-gold mx-auto mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <h2 class="font-heading text-2xl font-bold text-ink mb-2">Bien introuvable</h2>
+            <p class="text-ink-4 mb-6">Aucun identifiant de bien n'a été fourni dans l'URL.</p>
+            <a href="/listing.html" class="inline-block bg-gold hover:bg-gold-hover text-white font-semibold px-6 py-3 rounded-xl transition-colors text-sm">Voir tous les biens</a>
+          </div>`;
+        return;
+      }
+
+      try {
+        const json = await window.Api.get('/api/biens/' + id);
+        const bien = json && json.data ? json.data : json;
+        if (!bien) throw new Error('Bien non trouvé.');
+        renderBien(bien);
+        // ── Breadcrumb titre ──
+        const bcTitre = document.getElementById('breadcrumb-titre');
+        if (bcTitre) bcTitre.textContent = bien.titre || 'Bien';
+      } catch (err) {
+        document.getElementById('loader').innerHTML = `
+          <div class="text-center py-20">
+            <svg class="w-16 h-16 text-gold mx-auto mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <h2 class="font-heading text-2xl font-bold text-ink mb-2">Bien introuvable</h2>
+            <p class="text-ink-4 mb-6">${err.message || 'Une erreur est survenue.'}</p>
+            <a href="/listing.html" class="inline-block bg-gold hover:bg-gold-hover text-white font-semibold px-6 py-3 rounded-xl transition-colors text-sm">Voir tous les biens</a>
+          </div>`;
+      }
+    }
+
+    loadBien();
+  </script>
+
+</body>
+</html>

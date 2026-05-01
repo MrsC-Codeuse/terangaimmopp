@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(start http://localhost:3000/login.html)",
+      "Bash(npx kill-port *)",
+      "Bash(curl -s -c /tmp/jar.txt -X POST http://localhost:3000/api/auth/login -H 'Content-Type: application/json' -d '{\"email\":\"admin@teranga.com\",\"password\":\"Admin1234\"}')",
+      "Bash(grep -E \"\\\\.html$\")",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3000/)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3000/listing.html)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3000/detail.html)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3000/apropos.html)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3000/contact.html)",
+      "Bash(mysql -u root -pMaochou1+ projetteranga)",
+      "Bash(node migrate-settings.js)",
+      "Bash(node -e ' *)",
+      "Bash(node --check routes/settings.js)",
+      "Bash(node --check routes/biens.js)",
+      "Bash(node --check public/admin/cms.html)",
+      "Bash(node migrate-settings-v2.js)",
+      "Bash(node -e \"require\\('dotenv'\\).config\\(\\); const pool = require\\('./db'\\); pool.query\\('SELECT cle, valeur FROM settings LIMIT 3'\\).then\\(\\([r]\\) => { console.log\\('DB OK:', r.length, 'lignes'\\); process.exit\\(0\\); }\\).catch\\(e => { console.error\\('DB ERREUR:', e.message\\); process.exit\\(1\\); }\\);\")"
+    ]
+  }
+}
