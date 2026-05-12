@@ -484,7 +484,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
               <div>
                 <label class="block text-xs font-semibold uppercase tracking-widest text-gold mb-1.5">Date souhaitée <span class="text-red-400">*</span></label>
-                <input type="date" id="v-date" required
+                <input type="date" id="v-date" lang="fr" required
                        class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink bg-cream focus:outline-none focus:border-gold" />
               </div>
               <div>
@@ -590,25 +590,23 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
               <div>
                 <label class="block text-xs font-semibold uppercase tracking-widest text-gold mb-1.5">Date d'entrée souhaitée <span class="text-red-400">*</span></label>
-                <input type="date" id="l-date" required
+                <input type="date" id="l-date" lang="fr" required onchange="calcDuree()"
                        class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink bg-cream focus:outline-none focus:border-gold" />
               </div>
               <div>
                 <label class="block text-xs font-semibold uppercase tracking-widest text-gold mb-1.5">Date de sortie souhaitée <span class="text-ink-4 font-normal normal-case">(optionnel)</span></label>
-                <input type="date" id="l-date-fin"
+                <input type="date" id="l-date-fin" lang="fr" onchange="calcDuree()"
                        class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink bg-cream focus:outline-none focus:border-gold" />
               </div>
             </div>
             <div class="mb-4">
-              <label class="block text-xs font-semibold uppercase tracking-widest text-gold mb-1.5">Durée souhaitée <span class="text-red-400">*</span></label>
-              <select id="l-duree" required
-                      class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm text-ink bg-cream focus:outline-none focus:border-gold">
-                <option value="">Sélectionner…</option>
-                <option value="6 mois">6 mois</option>
-                <option value="1 an">1 an</option>
-                <option value="2 ans">2 ans</option>
-                <option value="a-discuter">À discuter</option>
-              </select>
+              <label class="block text-xs font-semibold uppercase tracking-widest text-gold mb-1.5">Durée souhaitée</label>
+              <div id="l-duree-display"
+                   class="w-full border border-cream-3 rounded-xl px-4 py-3 text-sm bg-cream"
+                   style="color:#9ca3af;font-style:italic;">
+                Renseignez les deux dates pour calculer automatiquement
+              </div>
+              <input type="hidden" id="l-duree" value="À définir" />
             </div>
             <div class="mb-6">
               <label class="block text-xs font-semibold uppercase tracking-widest text-gold mb-1.5">Message (optionnel)</label>
@@ -791,6 +789,63 @@
       });
     }
 
+    // ── Calcul automatique de la durée (location) ──
+    function calcDuree() {
+      const dateDebut = document.getElementById('l-date')?.value;
+      const dateFin   = document.getElementById('l-date-fin')?.value;
+      const display   = document.getElementById('l-duree-display');
+      const hidden    = document.getElementById('l-duree');
+      if (!display || !hidden) return;
+
+      if (!dateDebut || !dateFin) {
+        display.textContent  = 'Renseignez les deux dates pour calculer automatiquement';
+        display.style.color  = '#9ca3af';
+        display.style.fontStyle = 'italic';
+        hidden.value = 'À définir';
+        return;
+      }
+
+      const d1 = new Date(dateDebut);
+      const d2 = new Date(dateFin);
+
+      if (d2 <= d1) {
+        display.textContent  = 'La date de sortie doit être après la date d\'entrée';
+        display.style.color  = '#ef4444';
+        display.style.fontStyle = 'normal';
+        hidden.value = '';
+        return;
+      }
+
+      let years  = d2.getFullYear() - d1.getFullYear();
+      let months = d2.getMonth()    - d1.getMonth();
+      let days   = d2.getDate()     - d1.getDate();
+
+      if (days < 0) {
+        months--;
+        days += new Date(d2.getFullYear(), d2.getMonth(), 0).getDate();
+      }
+      if (months < 0) { years--; months += 12; }
+
+      let text = '';
+      if (years > 0 && months > 0) {
+        text = years + ' an' + (years > 1 ? 's' : '') + ' et ' + months + ' mois';
+      } else if (years > 0) {
+        text = years + ' an' + (years > 1 ? 's' : '');
+      } else if (months > 0 && days > 0) {
+        text = months + ' mois et ' + days + ' jour' + (days > 1 ? 's' : '');
+      } else if (months > 0) {
+        text = months + ' mois';
+      } else {
+        text = days + ' jour' + (days > 1 ? 's' : '');
+      }
+
+      display.textContent  = text;
+      display.style.color  = '#1a1a2e';
+      display.style.fontStyle = 'normal';
+      display.style.fontWeight = '600';
+      hidden.value = text;
+    }
+
     // ── Soumettre la réservation ──
     async function submitForm(type) {
       const prefixes = { visite: 'v', achat: 'a', location: 'l' };
@@ -823,7 +878,8 @@
         const date    = document.getElementById('l-date')?.value;
         const dateFin = document.getElementById('l-date-fin')?.value;
         const duree   = document.getElementById('l-duree')?.value;
-        if (!date || !duree) { window.Utils.showToast('Veuillez indiquer la date d\'entrée et la durée.', 'error'); return; }
+        if (!date) { window.Utils.showToast('Veuillez indiquer la date d\'entrée.', 'error'); return; }
+        if (!duree) { window.Utils.showToast('La date de sortie doit être après la date d\'entrée.', 'error'); return; }
         if (dateFin && dateFin <= date) { window.Utils.showToast('La date de sortie doit être après la date d\'entrée.', 'error'); return; }
         body.date_debut = date;
         if (dateFin) body.date_fin = dateFin;
